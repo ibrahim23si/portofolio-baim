@@ -118,14 +118,14 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 
 ## Fase 2: Polish
 
-## Task 6: Animasi masuk saat scroll
+## Task 6: Animasi masuk saat scroll ✅
 
 **Deskripsi:** `SectionTagHelper` menambah atribut `data-reveal`; `wwwroot/js/reveal.js` (IntersectionObserver) menambah kelas sekali saat section terlihat (fade + geser ~16px, ≤ 500ms). Hero tidak dianimasikan. Kelas penyembunyi hanya dipasang oleh JS, jadi konten tetap terlihat tanpa JS.
 
 **Kriteria penerimaan:**
-- [ ] Section muncul dengan fade-in satu kali saat di-scroll
-- [ ] Dengan `prefers-reduced-motion: reduce`, konten langsung tampil
-- [ ] Tanpa JS semua konten tetap terlihat
+- [x] Section muncul dengan fade-in satu kali saat di-scroll
+- [x] Dengan `prefers-reduced-motion: reduce`, konten langsung tampil
+- [x] Tanpa JS semua konten tetap terlihat
 
 **Verifikasi:**
 - [ ] Build: `dotnet build`

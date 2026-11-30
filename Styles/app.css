@@ -15,6 +15,21 @@
 html { scroll-behavior: smooth; }
 body { background: var(--color-bg); color: var(--color-fg); }
 
+/* Animasi masuk saat scroll: .reveal-pending dipasang dan dilepas oleh wwwroot/js/reveal.js. */
+[data-reveal] {
+  transition:
+    opacity 500ms cubic-bezier(0.32, 0.72, 0, 1),
+    translate 500ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-reveal].reveal-pending {
+  opacity: 0;
+  translate: 0 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transition: none; }
+  [data-reveal].reveal-pending { opacity: 1; translate: none; }
+}
+
 /* Figur Hairline di Hero: palet gelap bawaan kernel, pelat diisi warna latar situs. */
 #hero-figure {
   --hairline-plate: var(--color-bg);

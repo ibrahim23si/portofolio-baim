@@ -32,7 +32,7 @@ Detail lengkap ada di `tasks/todo.md`.
 - [ ] Alur kartu → detail → kembali berjalan di desktop & mobile
 
 ### Fase 2: Polish
-- [ ] Task 6: Animasi masuk saat scroll
+- [x] Task 6: Animasi masuk saat scroll
 - [ ] Task 7: SEO (meta OG, gambar OG, `sitemap.xml`, `robots.txt`)
 
 ### Checkpoint: Polish
