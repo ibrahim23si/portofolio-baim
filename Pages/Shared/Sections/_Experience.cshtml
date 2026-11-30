@@ -1,0 +1,19 @@
+<portfolio-section id="experience" title="Pengalaman">
+    <ol class="space-y-8 border-l border-line pl-6">
+        @foreach (var e in Content.Experiences)
+        {
+            <li>
+                <p class="text-sm text-muted">@e.Period</p>
+                <h3 class="text-lg font-semibold">
+                    @e.Title <span class="text-muted">· @e.Org</span>
+                </h3>
+                <ul class="mt-2 list-disc pl-5 text-muted">
+                    @foreach (var pt in e.Points)
+                    {
+                        <li>@pt</li>
+                    }
+                </ul>
+            </li>
+        }
+    </ol>
+</portfolio-section>

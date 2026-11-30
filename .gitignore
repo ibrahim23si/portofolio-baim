@@ -1,0 +1,14 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Tailwind (dibangkitkan saat build dari Styles/app.css)
+node_modules/
+wwwroot/css/site.css
+
+# Pratinjau Hairline (look.mjs)
+hairline/*.png
+
+.DS_Store
+.env*

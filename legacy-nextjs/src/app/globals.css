@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0d10;
+  --color-fg: #e8eaed;
+  --color-muted: #9aa0a6;
+  --color-accent: #e5484d;
+  --color-card: #14171c;
+  --color-line: #23272e;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-bg); color: var(--color-fg); }

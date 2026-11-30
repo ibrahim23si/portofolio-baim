@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portofolio</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;legacy-nextjs/**;hairline/**;tasks/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- Tailwind: Styles/app.css → wwwroot/css/site.css, sebelum build (butuh `npm install` sekali). -->
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild" Condition="Exists('node_modules')">
+    <Exec Command="npm run css:build" />
+  </Target>
+
+</Project>

@@ -1,0 +1,34 @@
+# CLAUDE.md — Portofolio Baim
+
+Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
+
+## Stack
+- ASP.NET Core 10 (Razor Pages) + C# (nullable aktif, warning = error)
+- Tailwind CSS v4 lewat CLI: `Styles/app.css` → `wwwroot/css/site.css` (token warna di blok `@theme`)
+- Figur Hairline "laci" di Hero (`wwwroot/hairline/`)
+
+## Struktur
+- `Data/Profile.cs` — **satu-satunya sumber konten** (profil, skill, proyek, pengalaman). Tambah/ubah konten di sini, jangan hard-code teks di halaman.
+- `Pages/Shared/Sections/` — satu partial per section; `<portfolio-section>` (`TagHelpers/SectionTagHelper.cs`) adalah wrapper bersama.
+- `Pages/Index.cshtml` — urutan section.
+- `wwwroot/` — gambar proyek, `cv.pdf`, favicon, JS kecil.
+- `wwwroot/hairline/kernel.js` — engine Hairline, **jangan diedit**. `laci.js` adalah figurnya; `wwwroot/js/hero-figure.js` memasangnya ke `#hero-figure`.
+- `hairline/` — pratinjau figur (bench HTML + gambar dari `look.mjs`), tidak ikut dipublikasikan.
+- `legacy-nextjs/` — kode Next.js lama, hanya arsip. Boleh dihapus.
+
+## Perintah
+- Sekali: `npm install` (hanya untuk Tailwind)
+- `dotnet watch` → http://localhost:3000 (jalankan `npm run css:watch` di terminal lain saat mengubah class)
+- `dotnet build` — wajib lolos sebelum commit (otomatis menjalankan `npm run css:build`)
+- Ubah figur: edit `wwwroot/hairline/laci.js`, lalu dari folder `hairline/` jalankan
+  `node ~/.claude/skills/hairline-create/look.mjs ../wwwroot/hairline/laci.js --answer 38,37,49 --edge 0,56,48 --edge 76,0,50`
+
+## Konvensi
+- Teks UI berbahasa Indonesia.
+- Render di server secara default; JS hanya untuk interaktivitas kecil, sebagai file di `wwwroot/js/`.
+- Gunakan token warna (`bg-card`, `text-muted`, `border-line`, `text-accent`), bukan hex langsung.
+- Kelas Tailwind hanya dipindai dari `Pages/` dan `TagHelpers/` (lihat `@source` di `Styles/app.css`).
+- Nilai bertanda `TODO` di `Data/Profile.cs` masih placeholder.
+
+## Roadmap
+Lihat `tasks/plan.md` dan `tasks/todo.md`.

@@ -1,0 +1,16 @@
+<portfolio-section id="skills" title="Keahlian">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @foreach (var s in Content.Skills)
+        {
+            <div class="rounded-lg border border-line bg-card p-5">
+                <h3 class="mb-3 font-semibold">@s.Group</h3>
+                <div class="flex flex-wrap gap-2">
+                    @foreach (var item in s.Items)
+                    {
+                        <span class="rounded bg-bg px-2 py-1 text-sm text-muted">@item</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</portfolio-section>

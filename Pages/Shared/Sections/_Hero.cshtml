@@ -1,0 +1,30 @@
+@{
+    var p = Content.Profile;
+}
+<section class="grid items-center gap-6 py-20 md:min-h-[80vh] md:grid-cols-[1.15fr_1fr] md:gap-12">
+    <div>
+        <p class="mb-4 text-muted">Halo, saya</p>
+        <h1 class="text-5xl font-bold tracking-tight md:text-7xl">
+            @p.Name <span class="text-muted">(@p.Nickname)</span>
+        </h1>
+        <p class="mt-4 text-xl text-accent">@p.Role</p>
+        <p class="mt-6 max-w-2xl text-lg text-muted">@p.Tagline</p>
+        <div class="mt-10 flex gap-4">
+            <a href="#projects" class="rounded-md bg-accent px-5 py-3 font-medium text-white hover:opacity-90">
+                Lihat Proyek
+            </a>
+            <a href="@p.CvUrl" class="rounded-md border border-line px-5 py-3 font-medium hover:bg-card">
+                Unduh CV
+            </a>
+        </div>
+    </div>
+
+    @* Figur Hairline: laci katalog kartu proyek. Diisi oleh wwwroot/js/hero-figure.js. *@
+    <figure class="mx-auto w-full max-w-md">
+        <div id="hero-figure" data-hairline-theme="dark" class="aspect-[5/4] w-full"></div>
+        <figcaption class="mt-2 flex justify-between font-mono text-xs text-muted" aria-hidden="true">
+            <span>laci proyek</span>
+            <span id="hero-figure-read" class="text-fg">arahkan ke kartu</span>
+        </figcaption>
+    </figure>
+</section>
