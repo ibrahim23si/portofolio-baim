@@ -66,7 +66,8 @@ public static class Content
         new("koperasi-merah-putih",
             "Proyek Koperasi Desa Merah Putih",
             "TODO: ringkasan proyek, peran Anda, dan hasilnya dalam 1–2 kalimat.",
-            ["Riset", "Sistem Informasi"]),
+            ["Riset", "Sistem Informasi"],
+            Image: "/projects/contoh.svg"), // TODO: ganti dengan gambar proyek asli
         new("aplikasi-kotlin",
             "Aplikasi Mobile (Kotlin)",
             "TODO: deskripsi aplikasi Jetpack Compose Anda.",

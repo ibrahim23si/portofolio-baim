@@ -24,7 +24,7 @@ Detail lengkap ada di `tasks/todo.md`.
 - [ ] `dotnet build` lolos, halaman utama tampil sama
 
 ### Fase 1: Fitur Inti
-- [ ] Task 3: Gambar proyek di kartu
+- [x] Task 3: Gambar proyek di kartu
 - [ ] Task 4: Halaman detail proyek `/projects/{slug}`
 - [ ] Task 5: Menu mobile (hamburger)
 

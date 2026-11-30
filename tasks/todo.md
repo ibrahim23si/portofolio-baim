@@ -58,14 +58,14 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 
 ## Fase 1: Fitur Inti
 
-## Task 3: Gambar proyek di kartu
+## Task 3: Gambar proyek di kartu ✅
 
 **Deskripsi:** Tampilkan `Image` di atas kartu proyek (`<img>` dengan rasio 16:9, `object-cover`, `loading="lazy"`, `width`/`height` eksplisit, `alt` dari judul). Kartu tanpa gambar tetap seperti sekarang. Tambah satu gambar contoh di `wwwroot/projects/`.
 
 **Kriteria penerimaan:**
-- [ ] Kartu dengan gambar menampilkan 16:9 yang tidak gepeng
-- [ ] Kartu tanpa gambar tidak menampilkan kotak kosong
-- [ ] Hanya token warna yang dipakai
+- [x] Kartu dengan gambar menampilkan 16:9 yang tidak gepeng
+- [x] Kartu tanpa gambar tidak menampilkan kotak kosong
+- [x] Hanya token warna yang dipakai
 
 **Verifikasi:**
 - [ ] Build: `dotnet build`
