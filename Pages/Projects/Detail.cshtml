@@ -1,0 +1,52 @@
+@page "/projects/{slug}"
+@model Portofolio.Pages.Projects.DetailModel
+@{
+    var p = Model.Project;
+    var profile = SiteContent.Profile;
+    ViewData["Title"] = $"{p.Title} — {profile.Name} ({profile.Nickname})";
+    ViewData["Description"] = p.Description;
+    var paragraphs = p.Details is { Count: > 0 } ? p.Details : [p.Description];
+}
+<main class="mx-auto max-w-3xl px-6 py-16">
+    <a href="/#projects" class="text-sm text-muted hover:text-fg">← Kembali ke proyek</a>
+
+    <article class="mt-8">
+        <p class="text-sm font-semibold uppercase tracking-widest text-accent">Proyek</p>
+        <h1 class="mt-3 text-4xl font-bold tracking-tight md:text-5xl">@p.Title</h1>
+        <div class="mt-4 flex flex-wrap gap-2">
+            @foreach (var t in p.Tags)
+            {
+                <span class="text-xs text-accent">#@t</span>
+            }
+        </div>
+
+        @if (p.Image is not null)
+        {
+            <img src="@p.Image" alt="Tampilan @p.Title" width="1600" height="900" decoding="async"
+                 class="mt-10 aspect-video w-full rounded-lg border border-line object-cover" />
+        }
+
+        <div class="mt-10 space-y-4 text-lg text-muted">
+            @foreach (var paragraph in paragraphs)
+            {
+                <p>@paragraph</p>
+            }
+        </div>
+
+        @if (p.Href is not null || p.Repo is not null)
+        {
+            <div class="mt-10 flex gap-4">
+                @if (p.Href is not null)
+                {
+                    <a href="@p.Href" target="_blank" rel="noopener noreferrer"
+                       class="rounded-md bg-accent px-5 py-3 font-medium text-white hover:opacity-90">Lihat Demo</a>
+                }
+                @if (p.Repo is not null)
+                {
+                    <a href="@p.Repo" target="_blank" rel="noopener noreferrer"
+                       class="rounded-md border border-line px-5 py-3 font-medium hover:bg-card">Lihat Repo</a>
+                }
+            </div>
+        }
+    </article>
+</main>

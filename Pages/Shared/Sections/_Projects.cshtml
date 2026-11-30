@@ -1,15 +1,19 @@
 <portfolio-section id="projects" title="Proyek">
     <div class="grid gap-6 md:grid-cols-2">
-        @foreach (var p in Content.Projects)
+        @foreach (var p in SiteContent.Projects)
         {
-            <article class="flex flex-col overflow-hidden rounded-lg border border-line bg-card p-6 transition hover:border-accent">
+            <article class="relative flex flex-col overflow-hidden rounded-lg border border-line bg-card p-6 transition hover:border-accent">
                 @if (p.Image is not null)
                 {
                     @* Gambar menempel ke tepi kartu (keluar dari padding p-6), rasio 16:9. *@
                     <img src="@p.Image" alt="Tampilan @p.Title" width="1600" height="900" loading="lazy" decoding="async"
                          class="-mx-6 -mt-6 mb-5 aspect-video w-[calc(100%+3rem)] max-w-none border-b border-line object-cover" />
                 }
-                <h3 class="text-xl font-semibold">@p.Title</h3>
+                @* Seluruh kartu bisa diklik: ::after dari link judul menutupi kartu. *@
+                <h3 class="text-xl font-semibold">
+                    <a asp-page="/Projects/Detail" asp-route-slug="@p.Slug"
+                       class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-accent">@p.Title</a>
+                </h3>
                 <p class="mt-2 flex-1 text-muted">@p.Description</p>
                 <div class="mt-4 flex flex-wrap gap-2">
                     @foreach (var t in p.Tags)
@@ -19,7 +23,7 @@
                 </div>
                 @if (p.Href is not null || p.Repo is not null)
                 {
-                    <div class="mt-4 flex gap-4 text-sm">
+                    <div class="relative z-10 mt-4 flex gap-4 text-sm">
                         @if (p.Href is not null)
                         {
                             <a href="@p.Href" target="_blank" rel="noopener noreferrer" class="underline">Demo</a>
