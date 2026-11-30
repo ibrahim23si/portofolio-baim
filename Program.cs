@@ -9,8 +9,9 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
+    // HTTP → HTTPS dialihkan oleh proxy Render; HSTS tetap dikirim untuk request HTTPS
+    // (skema https dibaca dari X-Forwarded-Proto, lihat ASPNETCORE_FORWARDEDHEADERS_ENABLED di Dockerfile).
     app.UseHsts();
-    app.UseHttpsRedirection();
 }
 
 app.UseStatusCodePagesWithReExecute("/NotFound");

@@ -21,6 +21,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 - Sekali: `npm install` (hanya untuk Tailwind)
 - `dotnet watch` → http://localhost:3000 (jalankan `npm run css:watch` di terminal lain saat mengubah class)
 - `dotnet build` — wajib lolos sebelum commit (otomatis menjalankan `npm run css:build`)
+- Deploy: Render (Docker, `render.yaml`). Uji image lokal: `docker build -t portofolio-baim . && docker run -e PORT=10000 -p 10000:10000 portofolio-baim`
 - Gambar OG (`wwwroot/og.png`) dibuat dari situs yang berjalan: `node tools/og-image.mjs`. Jalankan ulang setiap kali profil berubah.
 - Ubah figur: edit `wwwroot/hairline/laci.js`, lalu dari folder `hairline/` jalankan
   `node ~/.claude/skills/hairline-create/look.mjs ../wwwroot/hairline/laci.js --answer 38,37,49 --edge 0,56,48 --edge 76,0,50`

@@ -182,7 +182,7 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 **Deskripsi:** Dockerfile multi-stage: tahap Node (`npm ci` + `css:build`), tahap SDK (`dotnet publish -c Release`), tahap runtime `mcr.microsoft.com/dotnet/aspnet:10.0`. Push ke GitHub, deploy ke hosting pilihan, lalu isi `Profile.SiteUrl` dengan domain produksi.
 
 **Kriteria penerimaan:**
-- [ ] `docker build` + `docker run -p 8080:8080` menampilkan situs secara lokal
+- [x] `docker build` + `docker run` menampilkan situs secara lokal (diuji dengan PORT=10000 seperti Render, dan tanpa PORT di 8080)
 - [ ] Situs live; `/sitemap.xml` produksi memakai domain produksi
 - [ ] Pratinjau link (mis. WhatsApp) menampilkan gambar OG
 
