@@ -1,0 +1,15 @@
+.git
+.gitignore
+.DS_Store
+**/bin
+**/obj
+node_modules
+wwwroot/css/site.css
+legacy-nextjs
+hairline
+tasks
+tools
+*.md
+Dockerfile
+.dockerignore
+render.yaml
