@@ -12,17 +12,20 @@ public sealed record ProfileInfo(
     IReadOnlyList<string> About,
     string Email,
     IReadOnlyList<SocialLink> Socials,
-    string CvUrl);
+    string CvUrl,
+    string SiteUrl);
 
 public sealed record SkillGroup(string Group, IReadOnlyList<string> Items);
 
 public sealed record Project(
+    string Slug, // bagian URL: /projects/{Slug}; huruf kecil, pakai tanda hubung
     string Title,
     string Description,
     IReadOnlyList<string> Tags,
     string? Href = null,
     string? Repo = null,
-    string? Image = null); // path di wwwroot, mis. "/projects/kdmp.png"
+    string? Image = null, // path di wwwroot, mis. "/projects/kdmp.png"
+    IReadOnlyList<string>? Details = null); // paragraf untuk halaman detail; kosong → pakai Description
 
 public sealed record Experience(string Period, string Title, string Org, IReadOnlyList<string> Points);
 
@@ -46,7 +49,8 @@ public static class Content
             new("LinkedIn", "https://linkedin.com/in/"), // TODO
             new("Instagram", "https://instagram.com/"), // TODO
         ],
-        CvUrl: "/cv.pdf"); // TODO: taruh file cv.pdf di folder wwwroot/
+        CvUrl: "/cv.pdf", // TODO: taruh file cv.pdf di folder wwwroot/
+        SiteUrl: "https://example.com"); // TODO: ganti dengan domain produksi (tanpa garis miring di akhir)
 
     public static readonly IReadOnlyList<SkillGroup> Skills =
     [
@@ -59,13 +63,16 @@ public static class Content
 
     public static readonly IReadOnlyList<Project> Projects =
     [
-        new("Proyek Koperasi Desa Merah Putih",
+        new("koperasi-merah-putih",
+            "Proyek Koperasi Desa Merah Putih",
             "TODO: ringkasan proyek, peran Anda, dan hasilnya dalam 1–2 kalimat.",
             ["Riset", "Sistem Informasi"]),
-        new("Aplikasi Mobile (Kotlin)",
+        new("aplikasi-kotlin",
+            "Aplikasi Mobile (Kotlin)",
             "TODO: deskripsi aplikasi Jetpack Compose Anda.",
             ["Kotlin", "Jetpack Compose"]),
-        new("Dashboard Business Intelligence",
+        new("dashboard-bi",
+            "Dashboard Business Intelligence",
             "TODO: deskripsi dashboard / analisis data.",
             ["BI", "Data"]),
     ];

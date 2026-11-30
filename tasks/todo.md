@@ -33,14 +33,14 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 
 ---
 
-## Task 2: Model data proyek
+## Task 2: Model data proyek ✅
 
 **Deskripsi:** Tambah `Slug` (wajib) dan `Details` (`IReadOnlyList<string>?`) ke record `Project`, isi slug untuk ketiga proyek, dan tambah `SiteUrl` (placeholder `TODO`) ke `ProfileInfo`.
 
 **Kriteria penerimaan:**
-- [ ] `Project.Slug` wajib dan unik di ketiga proyek
-- [ ] `Details` dan `Image` opsional
-- [ ] `Profile.SiteUrl` ada dengan komentar `// TODO`
+- [x] `Project.Slug` wajib dan unik di ketiga proyek
+- [x] `Details` dan `Image` opsional
+- [x] `Profile.SiteUrl` ada dengan komentar `// TODO`
 
 **Verifikasi:**
 - [ ] Build: `dotnet build` (compiler menangkap slug yang hilang)

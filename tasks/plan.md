@@ -18,7 +18,7 @@ Detail lengkap ada di `tasks/todo.md`.
 ### Fase 0: Fondasi
 - [x] Task 0: Migrasi ke ASP.NET Core + figur Hairline di Hero
 - [x] Task 1: `git init` + commit awal
-- [ ] Task 2: Model data proyek (`Slug`, `Details`, `SiteUrl`)
+- [x] Task 2: Model data proyek (`Slug`, `Details`, `SiteUrl`)
 
 ### Checkpoint: Fondasi
 - [ ] `dotnet build` lolos, halaman utama tampil sama
