@@ -1,5 +1,5 @@
 @{
-    var p = Content.Profile;
+    var p = SiteContent.Profile;
     var title = ViewData["Title"] as string ?? $"{p.Name} ({p.Nickname}) — Portofolio";
 }
 <!DOCTYPE html>
@@ -8,14 +8,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@title</title>
-    <meta name="description" content="@p.Tagline" />
+    <meta name="description" content="@(ViewData["Description"] as string ?? p.Tagline)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="font-sans antialiased">
+<body class="flex min-h-screen flex-col font-sans antialiased">
+    <partial name="Sections/_Navbar" />
     @RenderBody()
+    <partial name="Sections/_Footer" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

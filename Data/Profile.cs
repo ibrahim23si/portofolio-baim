@@ -29,7 +29,7 @@ public sealed record Project(
 
 public sealed record Experience(string Period, string Title, string Org, IReadOnlyList<string> Points);
 
-public static class Content
+public static class SiteContent
 {
     public static readonly ProfileInfo Profile = new(
         Name: "Ibrahim",
@@ -77,6 +77,10 @@ public static class Content
             "TODO: deskripsi dashboard / analisis data.",
             ["BI", "Data"]),
     ];
+
+    /// <summary>Proyek dengan slug persis ini, atau null jika tidak ada.</summary>
+    public static Project? FindProject(string slug) =>
+        Projects.FirstOrDefault(p => string.Equals(p.Slug, slug, StringComparison.Ordinal));
 
     public static readonly IReadOnlyList<Experience> Experiences =
     [

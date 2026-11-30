@@ -75,14 +75,14 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 
 ---
 
-## Task 4: Halaman detail proyek
+## Task 4: Halaman detail proyek ✅
 
 **Deskripsi:** Buat `Pages/Projects/Detail.cshtml` + `.cshtml.cs` dengan `@page "/projects/{slug}"`. `OnGet` mencari proyek berdasarkan slug dan mengembalikan `NotFound()` jika tidak ada. Halaman menampilkan gambar, judul, tag, `Details` (fallback ke `Description`), link Demo/Repo, dan "← Kembali ke proyek" (`/#projects`). Judul kartu ditautkan ke detail. Link navbar diubah ke `/#about` dst. Navbar dan Footer dipindah ke `_Layout` supaya dipakai kedua halaman.
 
 **Kriteria penerimaan:**
-- [ ] `/projects/<slug>` tampil untuk ketiga proyek dengan `<title>` per proyek
-- [ ] `/projects/tidak-ada` menampilkan halaman 404
-- [ ] Dari halaman detail, link navbar membawa ke section yang benar di beranda
+- [x] `/projects/<slug>` tampil untuk ketiga proyek dengan `<title>` per proyek
+- [x] `/projects/tidak-ada` menampilkan halaman 404
+- [x] Dari halaman detail, link navbar membawa ke section yang benar di beranda
 
 **Verifikasi:**
 - [ ] Build: `dotnet build`

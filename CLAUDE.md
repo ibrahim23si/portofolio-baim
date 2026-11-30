@@ -8,7 +8,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 - Figur Hairline "laci" di Hero (`wwwroot/hairline/`)
 
 ## Struktur
-- `Data/Profile.cs` — **satu-satunya sumber konten** (profil, skill, proyek, pengalaman). Tambah/ubah konten di sini, jangan hard-code teks di halaman.
+- `Data/Profile.cs` — **satu-satunya sumber konten** (profil, skill, proyek, pengalaman). Tambah/ubah konten di sini, jangan hard-code teks di halaman. Diakses lewat `SiteContent` (jangan dinamai `Content`: bentrok dengan method `PageModel.Content()` di Razor Pages).
 - `Pages/Shared/Sections/` — satu partial per section; `<portfolio-section>` (`TagHelpers/SectionTagHelper.cs`) adalah wrapper bersama.
 - `Pages/Index.cshtml` — urutan section.
 - `wwwroot/` — gambar proyek, `cv.pdf`, favicon, JS kecil.

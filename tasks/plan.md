@@ -25,7 +25,7 @@ Detail lengkap ada di `tasks/todo.md`.
 
 ### Fase 1: Fitur Inti
 - [x] Task 3: Gambar proyek di kartu
-- [ ] Task 4: Halaman detail proyek `/projects/{slug}`
+- [x] Task 4: Halaman detail proyek `/projects/{slug}`
 - [ ] Task 5: Menu mobile (hamburger)
 
 ### Checkpoint: Fitur Inti
