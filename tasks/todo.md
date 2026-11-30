@@ -135,14 +135,14 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 
 ---
 
-## Task 7: SEO
+## Task 7: SEO ✅
 
 **Deskripsi:** Tambah meta `og:*`/`twitter:*` dan `<link rel="canonical">` di `_Layout` (URL absolut dari `Profile.SiteUrl`; halaman detail mengisi judul dan deskripsinya sendiri lewat `ViewData`). Gambar OG statis `wwwroot/og.png` (1200×630). Endpoint `/sitemap.xml` (beranda + semua `/projects/{slug}`) dan `/robots.txt` sebagai minimal API di `Program.cs`.
 
 **Kriteria penerimaan:**
-- [ ] `/sitemap.xml` berisi 4 URL absolut
-- [ ] `/robots.txt` merujuk ke sitemap
-- [ ] HTML beranda memuat `og:title`, `og:description`, `og:image` absolut
+- [x] `/sitemap.xml` berisi 4 URL absolut
+- [x] `/robots.txt` merujuk ke sitemap
+- [x] HTML beranda memuat `og:title`, `og:description`, `og:image` absolut
 
 **Verifikasi:**
 - [ ] Build: `dotnet build`

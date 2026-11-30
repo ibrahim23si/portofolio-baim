@@ -1,6 +1,12 @@
 @{
     var p = SiteContent.Profile;
-    var title = ViewData["Title"] as string ?? $"{p.Name} ({p.Nickname}) — Portofolio";
+    var siteName = $"{p.Name} ({p.Nickname}) — Portofolio";
+    var title = ViewData["Title"] as string ?? siteName;
+    var description = ViewData["Description"] as string ?? p.Tagline;
+    var ogType = ViewData["OgType"] as string ?? "website";
+    var noIndex = ViewData["NoIndex"] is true;
+    var url = SiteContent.AbsoluteUrl(Context.Request.Path.Value ?? "/");
+    var image = SiteContent.AbsoluteUrl("/og.png");
 }
 <!DOCTYPE html>
 <html lang="id">
@@ -8,7 +14,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@title</title>
-    <meta name="description" content="@(ViewData["Description"] as string ?? p.Tagline)" />
+    <meta name="description" content="@description" />
+    @if (noIndex)
+    {
+        <meta name="robots" content="noindex" />
+    }
+    else
+    {
+        <link rel="canonical" href="@url" />
+        <meta property="og:type" content="@ogType" />
+        <meta property="og:site_name" content="@siteName" />
+        <meta property="og:locale" content="id_ID" />
+        <meta property="og:title" content="@title" />
+        <meta property="og:description" content="@description" />
+        <meta property="og:url" content="@url" />
+        <meta property="og:image" content="@image" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="@siteName" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="@title" />
+        <meta name="twitter:description" content="@description" />
+        <meta name="twitter:image" content="@image" />
+    }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />

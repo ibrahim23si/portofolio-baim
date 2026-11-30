@@ -33,7 +33,7 @@ Detail lengkap ada di `tasks/todo.md`.
 
 ### Fase 2: Polish
 - [x] Task 6: Animasi masuk saat scroll
-- [ ] Task 7: SEO (meta OG, gambar OG, `sitemap.xml`, `robots.txt`)
+- [x] Task 7: SEO (meta OG, gambar OG, `sitemap.xml`, `robots.txt`)
 
 ### Checkpoint: Polish
 - [ ] Build lolos, `/sitemap.xml` dan `/robots.txt` merespons

@@ -78,6 +78,9 @@ public static class SiteContent
             ["BI", "Data"]),
     ];
 
+    /// <summary>URL absolut di domain situs, mis. <c>AbsoluteUrl("/projects/x")</c>.</summary>
+    public static string AbsoluteUrl(string path) => Profile.SiteUrl.TrimEnd('/') + path;
+
     /// <summary>Proyek dengan slug persis ini, atau null jika tidak ada.</summary>
     public static Project? FindProject(string slug) =>
         Projects.FirstOrDefault(p => string.Equals(p.Slug, slug, StringComparison.Ordinal));
