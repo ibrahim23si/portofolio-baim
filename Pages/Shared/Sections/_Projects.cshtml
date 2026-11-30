@@ -2,7 +2,13 @@
     <div class="grid gap-6 md:grid-cols-2">
         @foreach (var p in Content.Projects)
         {
-            <article class="flex flex-col rounded-lg border border-line bg-card p-6 transition hover:border-accent">
+            <article class="flex flex-col overflow-hidden rounded-lg border border-line bg-card p-6 transition hover:border-accent">
+                @if (p.Image is not null)
+                {
+                    @* Gambar menempel ke tepi kartu (keluar dari padding p-6), rasio 16:9. *@
+                    <img src="@p.Image" alt="Tampilan @p.Title" width="1600" height="900" loading="lazy" decoding="async"
+                         class="-mx-6 -mt-6 mb-5 aspect-video w-[calc(100%+3rem)] max-w-none border-b border-line object-cover" />
+                }
                 <h3 class="text-xl font-semibold">@p.Title</h3>
                 <p class="mt-2 flex-1 text-muted">@p.Description</p>
                 <div class="mt-4 flex flex-wrap gap-2">
