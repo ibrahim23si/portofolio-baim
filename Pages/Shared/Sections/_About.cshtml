@@ -1,0 +1,9 @@
+<portfolio-section id="about" title="Tentang Saya">
+    <div class="max-w-3xl space-y-4 text-lg text-muted">
+        @foreach (var paragraph in Content.Profile.About)
+        {
+            <p>@paragraph</p>
+        }
+        <p class="text-sm">📍 @Content.Profile.Location</p>
+    </div>
+</portfolio-section>

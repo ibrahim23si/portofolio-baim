@@ -1,0 +1,30 @@
+<portfolio-section id="projects" title="Proyek">
+    <div class="grid gap-6 md:grid-cols-2">
+        @foreach (var p in Content.Projects)
+        {
+            <article class="flex flex-col rounded-lg border border-line bg-card p-6 transition hover:border-accent">
+                <h3 class="text-xl font-semibold">@p.Title</h3>
+                <p class="mt-2 flex-1 text-muted">@p.Description</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    @foreach (var t in p.Tags)
+                    {
+                        <span class="text-xs text-accent">#@t</span>
+                    }
+                </div>
+                @if (p.Href is not null || p.Repo is not null)
+                {
+                    <div class="mt-4 flex gap-4 text-sm">
+                        @if (p.Href is not null)
+                        {
+                            <a href="@p.Href" target="_blank" rel="noopener noreferrer" class="underline">Demo</a>
+                        }
+                        @if (p.Repo is not null)
+                        {
+                            <a href="@p.Repo" target="_blank" rel="noopener noreferrer" class="underline">Repo</a>
+                        }
+                    </div>
+                }
+            </article>
+        }
+    </div>
+</portfolio-section>

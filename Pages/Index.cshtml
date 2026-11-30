@@ -1,0 +1,19 @@
+@page
+
+<partial name="Sections/_Navbar" />
+<main class="mx-auto max-w-5xl px-6">
+    <partial name="Sections/_Hero" />
+    <partial name="Sections/_About" />
+    <partial name="Sections/_Skills" />
+    <partial name="Sections/_Projects" />
+    <partial name="Sections/_Experience" />
+    <partial name="Sections/_Contact" />
+</main>
+<partial name="Sections/_Footer" />
+
+@section Scripts {
+    @* Figur Hairline "laci": kernel → host → figur. Lihat wwwroot/hairline/. *@
+    <script src="~/hairline/kernel.js" asp-append-version="true"></script>
+    <script src="~/js/hero-figure.js" asp-append-version="true"></script>
+    <script type="module" src="~/hairline/laci.js" asp-append-version="true"></script>
+}
