@@ -92,14 +92,14 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 
 ---
 
-## Task 5: Menu mobile (hamburger)
+## Task 5: Menu mobile (hamburger) ✅
 
 **Deskripsi:** Di bawah `md`, tampilkan tombol hamburger yang membuka panel link. Skrip kecil `wwwroot/js/menu.js` mengatur buka/tutup. Daftar link tetap satu sumber di `_Navbar.cshtml`.
 
 **Kriteria penerimaan:**
-- [ ] Tombol punya `aria-label` ("Buka menu"/"Tutup menu"), `aria-expanded`, `aria-controls`
-- [ ] Menu tertutup saat link diklik atau Escape ditekan
-- [ ] Di ≥ `md` tampilan desktop tidak berubah
+- [x] Tombol punya `aria-label` ("Buka menu"/"Tutup menu"), `aria-expanded`, `aria-controls`
+- [x] Menu tertutup saat link diklik atau Escape ditekan
+- [x] Di ≥ `md` tampilan desktop tidak berubah
 
 **Verifikasi:**
 - [ ] Build: `dotnet build`
