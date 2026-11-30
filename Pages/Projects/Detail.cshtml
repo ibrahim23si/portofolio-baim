@@ -5,6 +5,7 @@
     var profile = SiteContent.Profile;
     ViewData["Title"] = $"{p.Title} — {profile.Name} ({profile.Nickname})";
     ViewData["Description"] = p.Description;
+    ViewData["OgType"] = "article";
     var paragraphs = p.Details is { Count: > 0 } ? p.Details : [p.Description];
 }
 <main class="mx-auto max-w-3xl px-6 py-16">

@@ -1,3 +1,5 @@
+using Portofolio.Seo;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
@@ -16,5 +18,6 @@ app.UseRouting();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+app.MapSeo();
 
 app.Run();
