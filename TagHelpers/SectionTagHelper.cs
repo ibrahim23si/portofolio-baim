@@ -18,6 +18,8 @@ public sealed class SectionTagHelper : TagHelper
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("id", Id);
         output.Attributes.SetAttribute("class", "scroll-mt-20 border-t border-line py-20");
+        // Animasi masuk saat scroll (wwwroot/js/reveal.js); tanpa JS section tetap terlihat.
+        output.Attributes.SetAttribute("data-reveal", "");
 
         var heading = new TagBuilder("h2");
         heading.AddCssClass("mb-8 text-sm font-semibold uppercase tracking-widest text-accent");
