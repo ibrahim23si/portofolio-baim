@@ -1,0 +1,40 @@
+@page "/admin/skill/{id:int}"
+@model Portofolio.Pages.Admin.Skill.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Tambah grup skill" : "Ubah grup skill";
+}
+<a asp-page="/Admin/Skill/Index" class="text-sm text-muted hover:text-fg">← Semua skill</a>
+<h1 class="mt-3 text-2xl font-bold">@ViewData["Title"]</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <p class="mt-6 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="alert">
+        Ada isian yang perlu diperbaiki (lihat tulisan merah di bawah). Belum ada yang disimpan.
+    </p>
+}
+
+<form method="post" class="mt-8 space-y-6" novalidate>
+    <section class="@AdminUi.Section">
+        <div class="space-y-5">
+            <div>
+                <label asp-for="Input.Name" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Name" class="@AdminUi.Field" placeholder="mis. Web" />
+                <span asp-validation-for="Input.Name" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Items" class="@AdminUi.Label"></label>
+                <textarea asp-for="Input.Items" rows="3" class="@AdminUi.Field" placeholder="mis. TypeScript, React, Next.js, Tailwind CSS"></textarea>
+                <span class="@AdminUi.Hint">Pisahkan dengan koma (maks. @EditModel.MaxItems). Duplikat dibuang otomatis.</span>
+                <span asp-validation-for="Input.Items" class="@AdminUi.Error"></span>
+            </div>
+        </div>
+    </section>
+    <div class="flex items-center gap-4">
+        <button type="submit" class="@AdminUi.Primary">@(Model.IsNew ? "Tambah grup" : "Simpan perubahan")</button>
+        <a asp-page="/Admin/Skill/Index" class="text-sm text-muted hover:text-fg">Batal</a>
+        @if (!Model.IsNew)
+        {
+            <a asp-page="/Admin/Skill/Delete" asp-route-id="@Model.Id" class="ml-auto text-sm text-muted hover:text-accent">Hapus…</a>
+        }
+    </div>
+</form>

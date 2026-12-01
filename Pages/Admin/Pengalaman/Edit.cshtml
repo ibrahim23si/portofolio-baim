@@ -1,0 +1,50 @@
+@page "/admin/pengalaman/{id:int}"
+@model Portofolio.Pages.Admin.Pengalaman.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Tambah pengalaman" : "Ubah pengalaman";
+}
+<a asp-page="/Admin/Pengalaman/Index" class="text-sm text-muted hover:text-fg">← Semua pengalaman</a>
+<h1 class="mt-3 text-2xl font-bold">@ViewData["Title"]</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <p class="mt-6 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="alert">
+        Ada isian yang perlu diperbaiki (lihat tulisan merah di bawah). Belum ada yang disimpan.
+    </p>
+}
+
+<form method="post" class="mt-8 space-y-6" novalidate>
+    <section class="@AdminUi.Section">
+        <div class="grid gap-5 md:grid-cols-2">
+            <div>
+                <label asp-for="Input.Title" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Title" class="@AdminUi.Field" placeholder="mis. Founder" />
+                <span asp-validation-for="Input.Title" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Org" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Org" class="@AdminUi.Field" placeholder="mis. Usaha Produk Lokal" />
+                <span asp-validation-for="Input.Org" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Period" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Period" class="@AdminUi.Field" placeholder="mis. 2022 – sekarang" />
+                <span asp-validation-for="Input.Period" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Points" class="@AdminUi.Label"></label>
+                <textarea asp-for="Input.Points" rows="6" class="@AdminUi.Field" placeholder="Satu poin per baris"></textarea>
+                <span class="@AdminUi.Hint">Satu poin per baris (maks. @EditModel.MaxPoints). Tanda "-" atau "•" di depan boleh, nanti dibuang. Contoh: "Meningkatkan penjualan 40% dalam 6 bulan".</span>
+                <span asp-validation-for="Input.Points" class="@AdminUi.Error"></span>
+            </div>
+        </div>
+    </section>
+    <div class="flex items-center gap-4">
+        <button type="submit" class="@AdminUi.Primary">@(Model.IsNew ? "Tambah pengalaman" : "Simpan perubahan")</button>
+        <a asp-page="/Admin/Pengalaman/Index" class="text-sm text-muted hover:text-fg">Batal</a>
+        @if (!Model.IsNew)
+        {
+            <a asp-page="/Admin/Pengalaman/Delete" asp-route-id="@Model.Id" class="ml-auto text-sm text-muted hover:text-accent">Hapus…</a>
+        }
+    </div>
+</form>

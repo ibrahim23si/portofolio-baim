@@ -124,5 +124,11 @@ public abstract class AppTest(PostgresFixture pg) : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    public async Task DisposeAsync() => await App.DisposeAsync();
+    public async Task DisposeAsync()
+    {
+        await App.DisposeAsync();
+        // Setiap test memakai database sendiri; tanpa ini koneksi menganggur ke database lama menumpuk
+        // sampai Postgres menolak ("53300: too many clients"). Test dalam koleksi ini berjalan berurutan, jadi aman.
+        NpgsqlConnection.ClearAllPools();
+    }
 }

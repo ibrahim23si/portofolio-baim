@@ -301,14 +301,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 16: Admin pengalaman dan skill
+## Task 16: Admin pengalaman dan skill ✅
 
 **Deskripsi:** `/admin/pengalaman` (periode, jabatan, organisasi, poin capaian satu per baris) dan `/admin/skill` (nama grup, item dipisah koma), masing-masing dengan tambah/ubah/hapus/urutkan. Dasbor `/admin` menautkan semua halaman admin dan "Lihat situs".
 
 **Kriteria penerimaan:**
-- [ ] Perubahan pengalaman dan skill langsung tampil di beranda dengan urutan yang benar
-- [ ] Field wajib kosong ditolak tanpa kehilangan isian lain
-- [ ] Hapus selalu lewat halaman konfirmasi
+- [x] Perubahan pengalaman dan skill langsung tampil di beranda dengan urutan yang benar
+- [x] Field wajib kosong ditolak tanpa kehilangan isian lain
+- [x] Hapus selalu lewat halaman konfirmasi
 
 **Verifikasi:**
 - [ ] Test: CRUD + urutan untuk keduanya
@@ -320,8 +320,8 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 ---
 
 ## Checkpoint C: Semua konten bisa dikelola lewat web
-- [ ] `dotnet build` dan `dotnet test` lolos
-- [ ] Tidak ada konten yang perlu diubah lewat kode
+- [x] `dotnet build` dan `dotnet test` lolos
+- [x] Tidak ada konten yang perlu diubah lewat kode
 - [ ] Review bersama Baim sebelum lanjut
 
 ---

@@ -30,7 +30,7 @@ public sealed class DeleteModel(PortfolioDb db, FileStore files) : PageModel
         await files.RemoveAsync(p.ImageFileId, ct);
         db.Projects.Remove(p);
         var rest = await db.Projects.Where(x => x.Id != Id).OrderBy(x => x.SortOrder).ThenBy(x => x.Id).ToListAsync(ct);
-        ProjectOrder.Renumber(rest);
+        Ordering.Renumber(rest);
         await db.SaveChangesAsync(ct);
 
         Flash = $"Proyek \"{p.Title}\" dihapus.";

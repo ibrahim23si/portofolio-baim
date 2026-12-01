@@ -1,0 +1,44 @@
+@page "/admin/pengalaman"
+@model Portofolio.Pages.Admin.Pengalaman.IndexModel
+@{
+    ViewData["Title"] = "Pengalaman";
+}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold">Pengalaman</h1>
+        <p class="mt-1 text-muted">Urutan di sini = urutan di situs (biasanya yang terbaru di atas).</p>
+    </div>
+    <a asp-page="/Admin/Pengalaman/Edit" class="@AdminUi.Primary">+ Tambah pengalaman</a>
+</div>
+
+@if (Model.Flash is not null)
+{
+    <p class="mt-6 rounded-md border border-line bg-card px-4 py-3 text-sm" role="status">✓ @Model.Flash</p>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <p class="mt-8 rounded-lg border border-line bg-card p-6 text-muted">Belum ada pengalaman. Klik "+ Tambah pengalaman" untuk memulai.</p>
+}
+else
+{
+    <ol class="mt-8 space-y-3">
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            var e = Model.Items[i];
+            var todo = e.Period.Contains("XX") || e.Points.Any(p => p.Contains("TODO"));
+            <li class="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-card p-4 sm:flex-nowrap">
+                <span class="w-6 shrink-0 text-center font-mono text-sm text-muted">@(i + 1)</span>
+                <div class="min-w-0 flex-1">
+                    <a asp-page="/Admin/Pengalaman/Edit" asp-route-id="@e.Id" class="font-semibold hover:text-accent">@e.Title <span class="font-normal text-muted">· @e.Org</span></a>
+                    <p class="text-sm text-muted">@e.Period · @e.Points.Count poin</p>
+                    @if (todo)
+                    {
+                        <p class="mt-1 text-xs text-accent">Masih ada placeholder ("TODO" / "20XX")</p>
+                    }
+                </div>
+                <partial name="_RowActions" model='new RowActions(e.Id, e.Title, i, Model.Items.Count, "/Admin/Pengalaman/Edit", "/Admin/Pengalaman/Delete")' />
+            </li>
+        }
+    </ol>
+}

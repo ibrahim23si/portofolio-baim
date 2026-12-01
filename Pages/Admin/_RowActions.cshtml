@@ -1,0 +1,12 @@
+@model RowActions
+@* Tombol baris di halaman daftar admin. ↑/↓ memanggil handler "Move" milik halaman daftar yang sedang dibuka. *@
+<div class="flex shrink-0 items-center gap-1 text-sm">
+    <form method="post" asp-page-handler="Move" asp-route-id="@Model.Id" asp-route-dir="up">
+        <button type="submit" class="rounded px-2 py-1 text-muted hover:text-fg disabled:opacity-30" aria-label="Naikkan @Model.Title" disabled="@(Model.Index == 0)">↑</button>
+    </form>
+    <form method="post" asp-page-handler="Move" asp-route-id="@Model.Id" asp-route-dir="down">
+        <button type="submit" class="rounded px-2 py-1 text-muted hover:text-fg disabled:opacity-30" aria-label="Turunkan @Model.Title" disabled="@(Model.Index == Model.Count - 1)">↓</button>
+    </form>
+    <a asp-page="@Model.EditPage" asp-route-id="@Model.Id" class="ml-2 rounded px-2 py-1 text-muted hover:text-fg">Ubah</a>
+    <a asp-page="@Model.DeletePage" asp-route-id="@Model.Id" class="rounded px-2 py-1 text-muted hover:text-accent">Hapus</a>
+</div>

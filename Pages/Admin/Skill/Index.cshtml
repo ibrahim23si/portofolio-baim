@@ -1,0 +1,44 @@
+@page "/admin/skill"
+@model Portofolio.Pages.Admin.Skill.IndexModel
+@{
+    ViewData["Title"] = "Skill";
+}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold">Skill</h1>
+        <p class="mt-1 text-muted">Dikelompokkan per grup (mis. Web, Mobile). Urutan di sini = urutan di situs.</p>
+    </div>
+    <a asp-page="/Admin/Skill/Edit" class="@AdminUi.Primary">+ Tambah grup skill</a>
+</div>
+
+@if (Model.Flash is not null)
+{
+    <p class="mt-6 rounded-md border border-line bg-card px-4 py-3 text-sm" role="status">✓ @Model.Flash</p>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <p class="mt-8 rounded-lg border border-line bg-card p-6 text-muted">Belum ada skill. Klik "+ Tambah grup skill" untuk memulai.</p>
+}
+else
+{
+    <ol class="mt-8 space-y-3">
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            var g = Model.Items[i];
+            <li class="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-card p-4 sm:flex-nowrap">
+                <span class="w-6 shrink-0 text-center font-mono text-sm text-muted">@(i + 1)</span>
+                <div class="min-w-0 flex-1">
+                    <a asp-page="/Admin/Skill/Edit" asp-route-id="@g.Id" class="font-semibold hover:text-accent">@g.Name</a>
+                    <div class="mt-1 flex flex-wrap gap-1.5">
+                        @foreach (var item in g.Items)
+                        {
+                            <span class="rounded bg-bg px-2 py-0.5 text-xs text-muted">@item</span>
+                        }
+                    </div>
+                </div>
+                <partial name="_RowActions" model='new RowActions(g.Id, g.Name, i, Model.Items.Count, "/Admin/Skill/Edit", "/Admin/Skill/Delete")' />
+            </li>
+        }
+    </ol>
+}

@@ -21,33 +21,6 @@ public sealed class IndexModel(PortfolioDb db) : PageModel
     }
 
     /// <summary>Geser proyek satu posisi (dir = "up" / "down").</summary>
-    public async Task<IActionResult> OnPostMoveAsync(int id, string dir, CancellationToken ct)
-    {
-        var list = await db.Projects.OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync(ct);
-        var i = list.FindIndex(p => p.Id == id);
-        var j = dir == "up" ? i - 1 : i + 1;
-        if (i < 0)
-        {
-            return NotFound();
-        }
-        if (j >= 0 && j < list.Count)
-        {
-            (list[i], list[j]) = (list[j], list[i]);
-            ProjectOrder.Renumber(list);
-            await db.SaveChangesAsync(ct);
-        }
-        return RedirectToPage();
-    }
-}
-
-/// <summary>Urutan proyek selalu 0..n-1 tanpa celah, sesuai urutan daftar.</summary>
-public static class ProjectOrder
-{
-    public static void Renumber(IList<Project> ordered)
-    {
-        for (var k = 0; k < ordered.Count; k++)
-        {
-            ordered[k].SortOrder = k;
-        }
-    }
+    public async Task<IActionResult> OnPostMoveAsync(int id, string dir, CancellationToken ct) =>
+        await Ordering.MoveAsync(db, db.Projects, id, dir, ct) ? RedirectToPage() : NotFound();
 }

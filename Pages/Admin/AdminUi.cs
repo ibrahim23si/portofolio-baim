@@ -1,5 +1,8 @@
 namespace Portofolio.Pages.Admin;
 
+/// <summary>Model untuk partial _RowActions: tombol ↑/↓ (handler Move di halaman daftar), Ubah, Hapus.</summary>
+public sealed record RowActions(int Id, string Title, int Index, int Count, string EditPage, string DeletePage);
+
 /// <summary>Kelas Tailwind bersama untuk form admin (dipindai Tailwind karena ada di folder Pages).</summary>
 public static class AdminUi
 {

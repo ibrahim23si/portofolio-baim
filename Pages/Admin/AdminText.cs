@@ -22,13 +22,27 @@ public static partial class AdminText
         && !string.IsNullOrEmpty(u.Host);
 
     /// <summary>Tag dipisah koma; spasi dan tanda # di depan dibuang; duplikat (tanpa peduli huruf besar-kecil) dibuang.</summary>
-    public static List<string> SplitTags(string? text) =>
+    public static List<string> SplitTags(string? text) => SplitList(text, stripHash: true);
+
+    /// <summary>
+    /// Daftar dipisah koma (mis. item skill); duplikat dibuang. Tanda # hanya dibuang bila <paramref name="stripHash"/>,
+    /// supaya "C#" atau "F#" tetap utuh.
+    /// </summary>
+    public static List<string> SplitList(string? text, bool stripHash = false) =>
         string.IsNullOrWhiteSpace(text)
             ? []
             : [.. text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-                .Select(t => t.TrimStart('#').Trim())
+                .Select(t => stripHash ? t.TrimStart('#').Trim() : t)
                 .Where(t => t.Length > 0)
                 .DistinctBy(t => t.ToLowerInvariant())];
+
+    /// <summary>Satu poin per baris; tanda daftar di depan ("- ", "• ", "* ") dan baris kosong dibuang.</summary>
+    public static List<string> SplitLines(string? text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : [.. text.Replace("\r\n", "\n").Split('\n')
+                .Select(l => BulletPrefix().Replace(l, "").Trim())
+                .Where(l => l.Length > 0)];
 
     /// <summary>Slug URL: huruf kecil, angka, tanda hubung tunggal; tanpa tanda hubung di tepi.</summary>
     public static bool IsValidSlug(string? slug) => slug is not null && SlugPattern().IsMatch(slug);
@@ -45,6 +59,9 @@ public static partial class AdminText
 
     [GeneratedRegex(@"\n[ \t]*\n\s*")]
     private static partial Regex BlankLine();
+
+    [GeneratedRegex(@"^\s*(?:[-•*–]\s+)?")]
+    private static partial Regex BulletPrefix();
 
     [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$")]
     private static partial Regex SlugPattern();

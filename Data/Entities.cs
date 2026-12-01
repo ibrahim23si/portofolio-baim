@@ -20,7 +20,7 @@ public class SiteProfile
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
-public class SocialLink
+public class SocialLink : ISortable
 {
     public int Id { get; set; }
     public string Label { get; set; } = "";
@@ -28,7 +28,7 @@ public class SocialLink
     public int SortOrder { get; set; }
 }
 
-public class SkillGroup
+public class SkillGroup : ISortable
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
@@ -36,7 +36,7 @@ public class SkillGroup
     public int SortOrder { get; set; }
 }
 
-public class Project
+public class Project : ISortable
 {
     public int Id { get; set; }
     /// <summary>Bagian URL /projects/{Slug}: huruf kecil, angka, tanda hubung. Unik.</summary>
@@ -55,7 +55,7 @@ public class Project
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
-public class Experience
+public class Experience : ISortable
 {
     public int Id { get; set; }
     public string Period { get; set; } = "";

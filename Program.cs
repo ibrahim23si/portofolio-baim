@@ -21,6 +21,8 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AllowAnonymousToPage("/Admin/Login");
     // Satu halaman form untuk tambah (/admin/proyek/baru) dan ubah (/admin/proyek/{id}).
     o.Conventions.AddPageRoute("/Admin/Proyek/Edit", "admin/proyek/baru");
+    o.Conventions.AddPageRoute("/Admin/Pengalaman/Edit", "admin/pengalaman/baru");
+    o.Conventions.AddPageRoute("/Admin/Skill/Edit", "admin/skill/baru");
 });
 builder.Services.AddDbContext<PortfolioDb>((sp, o) =>
     o.UseNpgsql(ConnectionString.Resolve(sp.GetRequiredService<IConfiguration>())));
