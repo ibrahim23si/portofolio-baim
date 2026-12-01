@@ -1,9 +1,13 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Portofolio.Data;
 
-public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(options)
+public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(options), IDataProtectionKeyContext
 {
+    /// <summary>Kunci Data Protection (cookie login, token form), agar tetap berlaku setelah restart.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     public DbSet<SiteProfile> Profiles => Set<SiteProfile>();
     public DbSet<SocialLink> SocialLinks => Set<SocialLink>();
     public DbSet<SkillGroup> SkillGroups => Set<SkillGroup>();
@@ -59,6 +63,8 @@ public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(opti
             e.Property(x => x.Title).HasMaxLength(200);
             e.Property(x => x.Org).HasMaxLength(200);
         });
+
+        b.Entity<DataProtectionKey>().ToTable("data_protection_keys");
 
         b.Entity<StoredFile>(e =>
         {

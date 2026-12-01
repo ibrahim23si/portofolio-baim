@@ -1,0 +1,28 @@
+@page "/admin"
+@model Portofolio.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Dasbor";
+    // WIB = UTC+7 tanpa daylight saving; offset tetap, jadi tidak butuh data zona waktu di container.
+    var updated = Model.ProfileUpdatedAt.ToOffset(TimeSpan.FromHours(7));
+}
+<h1 class="text-2xl font-bold">Halo, @User.Identity?.Name 👋</h1>
+<p class="mt-2 text-muted">Ringkasan isi portofolio kamu.</p>
+
+<dl class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    @foreach (var item in Model.Items)
+    {
+        <div class="rounded-lg border border-line bg-card p-5">
+            <dt class="text-sm text-muted">@item.Label</dt>
+            <dd class="mt-1 text-3xl font-bold">@item.Count <span class="text-sm font-normal text-muted">@item.Unit</span></dd>
+        </div>
+    }
+</dl>
+
+<p class="mt-6 text-sm text-muted">
+    Profil terakhir diperbarui @updated.ToString("d MMMM yyyy, HH:mm", new System.Globalization.CultureInfo("id-ID")) WIB.
+</p>
+
+<section class="mt-10">
+    <h2 class="text-sm font-semibold uppercase tracking-widest text-accent">Kelola konten</h2>
+    <p class="mt-3 text-muted">Halaman untuk mengubah profil, proyek, pengalaman, dan skill sedang disiapkan.</p>
+</section>

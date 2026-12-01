@@ -1,0 +1,37 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var title = ViewData["Title"] as string;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@(title is null ? "Panel Admin" : $"{title} · Panel Admin")</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="flex min-h-screen flex-col font-sans antialiased">
+    <header class="border-b border-line bg-card">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+            <a asp-page="/Admin/Index" class="font-bold">Panel Admin</a>
+            @if (signedIn)
+            {
+                <nav class="flex items-center gap-5 text-sm text-muted" aria-label="Navigasi admin">
+                    <a asp-page="/Admin/Index" class="hover:text-fg">Dasbor</a>
+                    <a href="/" target="_blank" rel="noopener" class="hover:text-fg">Lihat situs ↗</a>
+                    <form method="post" asp-page="/Admin/Logout">
+                        <button type="submit" class="hover:text-fg">Keluar</button>
+                    </form>
+                </nav>
+            }
+        </div>
+    </header>
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+        @RenderBody()
+    </main>
+</body>
+</html>

@@ -38,7 +38,7 @@ Detail lengkap ada di `tasks/todo.md`.
 - [x] Task 11: Halaman publik membaca dari database
 - [x] Task 11b: Figur laci mengikuti jumlah proyek (judul di caption, klik membuka detail)
 - [ ] Checkpoint A: situs tampil identik, tapi datanya dari database
-- [ ] Task 12: Login admin
+- [x] Task 12: Login admin
 - [ ] Task 13: Penyimpanan dan penyajian file
 - [ ] Task 14: Admin profil, link sosial, CV, gambar OG
 - [ ] Checkpoint B: login → ubah email → langsung terlihat di beranda

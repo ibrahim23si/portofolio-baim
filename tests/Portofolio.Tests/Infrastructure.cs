@@ -34,9 +34,12 @@ public sealed class PostgresCollection : ICollectionFixture<PostgresFixture>
 }
 
 /// <summary>Aplikasi lengkap di memori, terhubung ke database test sendiri.</summary>
-public sealed class PortfolioFactory(string connectionString) : WebApplicationFactory<Program>
+public sealed class PortfolioFactory(string connectionString, bool adminConfigured = true) : WebApplicationFactory<Program>
 {
     public const string SiteUrl = "https://baim.test";
+    public const string AdminUsername = "baim";
+    public const string AdminPassword = "rahasia-uji-123456";
+    private static readonly string AdminHash = Portofolio.Auth.AdminCredentials.Hash(AdminPassword);
 
     public string ConnectionString { get; } = connectionString;
 
@@ -45,7 +48,16 @@ public sealed class PortfolioFactory(string connectionString) : WebApplicationFa
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("Site:Url", SiteUrl);
+        if (adminConfigured)
+        {
+            builder.UseSetting("Admin:Username", AdminUsername);
+            builder.UseSetting("Admin:PasswordHash", AdminHash);
+        }
     }
+
+    /// <summary>Client yang menyimpan cookie tapi tidak mengikuti redirect (agar redirect bisa diperiksa).</summary>
+    public HttpClient CreateBrowser() =>
+        CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
 
     /// <summary>Jalankan aksi dengan DbContext baru (scope sendiri).</summary>
     public async Task<T> WithDbAsync<T>(Func<PortfolioDb, Task<T>> action)

@@ -98,6 +98,7 @@ public sealed class PublicPagesTests(PostgresFixture pg) : AppTest(pg)
         Assert.Contains($"<loc>{PortfolioFactory.SiteUrl}/</loc>", sitemap);
         Assert.Equal(4, sitemap.Split("<loc>").Length - 1);
         Assert.Contains($"Sitemap: {PortfolioFactory.SiteUrl}/sitemap.xml", robots);
+        Assert.Contains("Disallow: /admin", robots);
         Assert.Contains($"content=\"{PortfolioFactory.SiteUrl}/og.png\"", await Get("/"));
     }
 

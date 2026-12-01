@@ -35,6 +35,7 @@ public static class SeoEndpoints
         $"""
         User-agent: *
         Allow: /
+        Disallow: /admin
 
         Sitemap: {sitemapUrl}
 

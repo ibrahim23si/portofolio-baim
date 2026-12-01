@@ -1,0 +1,38 @@
+@page "/admin/login"
+@model Portofolio.Pages.Admin.LoginModel
+@{
+    ViewData["Title"] = "Masuk";
+    const string field = "mt-1 block w-full rounded-md border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-accent";
+}
+<div class="mx-auto max-w-sm pt-6">
+    <h1 class="text-2xl font-bold">Masuk</h1>
+    <p class="mt-2 text-sm text-muted">Panel untuk mengelola isi portofolio.</p>
+
+    @if (!Model.Configured)
+    {
+        <div class="mt-6 rounded-md border border-line bg-card p-4 text-sm text-muted" role="status">
+            Login admin belum dikonfigurasi. Isi <code class="text-fg">Admin:Username</code> dan
+            <code class="text-fg">Admin:PasswordHash</code> (lihat README, bagian Panel admin).
+        </div>
+    }
+
+    @if (Model.Error is not null)
+    {
+        <p class="mt-6 rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-fg" role="alert">@Model.Error</p>
+    }
+
+    <form method="post" class="mt-6 space-y-4" novalidate>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div>
+            <label asp-for="Input.Username" class="text-sm font-medium"></label>
+            <input asp-for="Input.Username" class="@field" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
+            <span asp-validation-for="Input.Username" class="mt-1 block text-sm text-accent"></span>
+        </div>
+        <div>
+            <label asp-for="Input.Password" class="text-sm font-medium"></label>
+            <input asp-for="Input.Password" class="@field" autocomplete="current-password" />
+            <span asp-validation-for="Input.Password" class="mt-1 block text-sm text-accent"></span>
+        </div>
+        <button type="submit" class="w-full rounded-md bg-accent px-4 py-2.5 font-medium text-white hover:opacity-90">Masuk</button>
+    </form>
+</div>

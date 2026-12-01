@@ -12,6 +12,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 - `Data/Entities.cs`, `Data/PortfolioDb.cs` — model database (tabel `site_profile`, `social_links`, `skill_groups`, `projects`, `experiences`, `files`). Migrasi di `Data/Migrations/`, dijalankan otomatis saat startup oleh `Data/Seeder.cs` (seed hanya jika database kosong).
 - `Data/ConnectionString.cs` — menerima format Npgsql maupun URI Neon (`postgresql://...`).
 - **Konten ada di database**, dikelola lewat panel admin (sedang dibangun, Task 12–16). `Data/SeedData.cs` hanya konten AWAL untuk database kosong; mengubahnya tidak mengubah situs yang sudah berjalan.
+- `Auth/` — login admin: `AdminCredentials` (satu akun dari konfigurasi `Admin:Username` + `Admin:PasswordHash`, PBKDF2), `AdminSetup` (cookie `.portofolio.admin`, rate limit 5 POST login/menit/IP, kunci Data Protection di tabel `data_protection_keys`, header `no-store`/`noindex` untuk `/admin`, perintah `dotnet run -- hash-password`). Semua halaman di `Pages/Admin` butuh login (`AuthorizeFolder`), kecuali `Login`. Layout admin: `Pages/Admin/_AdminLayout.cshtml`.
 - `Services/ContentReader.cs` — baca konten untuk halaman publik (scoped; profil di-cache per request; `TryGetProfileAsync` untuk layout agar Error/404 tetap tampil saat DB mati). `Services/SiteUrls.cs` — URL absolut dari konfigurasi `Site:Url` (Render: `Site__Url`) dan URL file `/files/{id}`.
 - Jangan namai apa pun `Content` di Razor Pages: bentrok dengan method `PageModel.Content()`.
 - `Pages/Index.cshtml(.cs)` memuat `HomeContent` sekali lalu meneruskannya sebagai model ke partial di `Pages/Shared/Sections/` — satu partial per section; `<portfolio-section>` (`TagHelpers/SectionTagHelper.cs`) adalah wrapper bersama.
@@ -24,6 +25,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 ## Perintah
 - Sekali: `npm install` (hanya untuk Tailwind)
 - `dotnet watch` → http://localhost:3000 (jalankan `npm run css:watch` di terminal lain saat mengubah class)
+- Kredensial admin lokal: `dotnet user-secrets` (lihat README, bagian Panel admin). Jangan pernah menulis password atau hash ke file di repo.
 - Sekali per sesi: `docker compose up -d` (Postgres lokal di port 5433; dibutuhkan `dotnet run`)
 - `dotnet build` dan `dotnet test tests/Portofolio.Tests` — wajib lolos sebelum commit (test butuh Docker berjalan)
 - Migrasi baru setelah mengubah entitas: `dotnet ef migrations add <Nama> --output-dir Data/Migrations` (tool lokal di `dotnet-tools.json`; `dotnet tool restore` sekali)

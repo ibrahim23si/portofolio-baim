@@ -223,14 +223,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 12: Login admin
+## Task 12: Login admin ✅
 
 **Deskripsi:** Cookie authentication dengan satu akun dari konfigurasi (`Admin:Username`, `Admin:PasswordHash`). Perintah `dotnet run -- hash-password` untuk membuat hash. Halaman `/admin/login`, `/admin` (dasbor kosong), dan logout. `AuthorizeFolder("/Admin")`, rate limit pada POST login, kunci Data Protection disimpan di database, `_AdminLayout` dengan `noindex`.
 
 **Kriteria penerimaan:**
-- [ ] Pengunjung tanpa login yang membuka `/admin/*` dialihkan ke `/admin/login`
-- [ ] Password salah ditolak dengan pesan umum; setelah 5 percobaan per menit dari IP yang sama, login diblokir sementara (429)
-- [ ] Login tetap berlaku setelah aplikasi restart
+- [x] Pengunjung tanpa login yang membuka `/admin/*` dialihkan ke `/admin/login`
+- [x] Password salah ditolak dengan pesan umum; setelah 5 percobaan per menit dari IP yang sama, login diblokir sementara (429)
+- [x] Login tetap berlaku setelah aplikasi restart
 
 **Verifikasi:**
 - [ ] Test: anonim → redirect; password salah → gagal; password benar → dasbor; logout → kembali anonim; rate limit

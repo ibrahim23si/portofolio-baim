@@ -1,16 +1,29 @@
 using Microsoft.EntityFrameworkCore;
+using Portofolio.Auth;
 using Portofolio.Data;
 using Portofolio.Seo;
 using Portofolio.Services;
 
+// `dotnet run -- hash-password`: buat hash password admin lalu keluar (tanpa menjalankan situs).
+if (AdminSetup.TryRunHashPasswordCommand(args))
+{
+    return Environment.ExitCode;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(o =>
+{
+    // Semua halaman di /Admin butuh login, kecuali halaman login itu sendiri.
+    o.Conventions.AuthorizeFolder("/Admin");
+    o.Conventions.AllowAnonymousToPage("/Admin/Login");
+});
 builder.Services.AddDbContext<PortfolioDb>((sp, o) =>
     o.UseNpgsql(ConnectionString.Resolve(sp.GetRequiredService<IConfiguration>())));
 builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site"));
 builder.Services.AddSingleton<SiteUrls>();
 builder.Services.AddScoped<ContentReader>();
+builder.AddAdmin();
 
 var app = builder.Build();
 
@@ -27,6 +40,12 @@ catch (Exception ex)
     return 1;
 }
 
+if (!app.Services.GetRequiredService<AdminCredentials>().IsConfigured)
+{
+    app.Logger.LogWarning(
+        "Login admin belum dikonfigurasi (Admin:Username dan Admin:PasswordHash). Panel admin tidak bisa dipakai sampai diisi.");
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
@@ -36,7 +55,11 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithReExecute("/NotFound");
+app.UseAdminHeaders();
 app.UseRouting();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
