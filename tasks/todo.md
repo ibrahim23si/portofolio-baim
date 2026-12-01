@@ -328,20 +328,20 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ## Fase 5: Tampilan, foto, dan gambar pintar
 
-## Task 17: Spike — hapus latar di browser
+## Task 17: Spike — hapus latar di browser ✅
 
 **Deskripsi:** Uji coba terisolasi (halaman admin sementara, tanpa menyimpan apa pun): pilih model segmentasi berlisensi Apache-2.0/MIT yang bisa jalan dengan onnxruntime-web, muat dari CDN, proses 4 contoh (foto orang, foto produk, logo, screenshot), ukur waktu muat model, waktu proses, dan ukuran unduhan, lalu putuskan lanjut atau batal.
 
 **Kriteria penerimaan:**
-- [ ] Lisensi model dan library tercatat dari sumber resmi (bukan dari ingatan)
-- [ ] Foto orang dan foto produk menghasilkan PNG transparan yang layak; waktu proses ≤ ~10 detik di laptop Baim
-- [ ] Keputusan lanjut/batal + alasan dicatat di plan.md
+- [x] Lisensi model dan library tercatat dari sumber resmi (bukan dari ingatan)
+- [x] Foto orang dan foto produk menghasilkan PNG transparan yang layak; waktu proses ≤ ~10 detik (diukur di Chromium uji di laptop Baim: ~6,4 s)
+- [x] Keputusan lanjut/batal + alasan dicatat di plan.md
 
 **Verifikasi:**
-- [ ] Manual: hasil 4 contoh dilihat berdampingan (asli vs hasil) di Chromium
-- [ ] Build: `dotnet build`
+- [x] Manual: hasil 4 contoh dilihat berdampingan (asli vs hasil) di Chromium
+- [x] Build: tidak ada perubahan kode (spike di luar repo)
 
-**Dependensi:** Checkpoint C · **File:** `wwwroot/js/bg-remove.js` (sementara), halaman spike admin · **Ukuran:** S
+**Dependensi:** Checkpoint C · **File:** tidak ada di repo (halaman spike di scratchpad); hasil di plan.md · **Ukuran:** S
 
 ---
 

@@ -47,7 +47,7 @@ Detail lengkap ada di `tasks/todo.md`.
 - [x] Checkpoint C: semua konten bisa dikelola lewat web
 
 ### Fase 5: Tampilan, foto, dan gambar pintar (dikerjakan sebelum rilis)
-- [ ] Task 17: Spike — hapus latar gambar di browser (pilih model berlisensi terbuka, ukur kecepatan & kualitas)
+- [x] Task 17: Spike — hapus latar gambar di browser → **lanjut dengan ormbg (uint8, WASM)**, lihat "Hasil Task 17"
 - [ ] Task 18: Pipeline gambar di server (putar otomatis, buang metadata/GPS, potong sesuai titik fokus, kecilkan, kompres)
 - [ ] Task 19: Admin gambar — klik titik fokus, pratinjau potongan, opsi "Hapus latar" (proyek & gambar pratinjau link)
 - [ ] Checkpoint D: upload gambar → otomatis rapi di kartu, halaman detail, dan pratinjau link
@@ -67,6 +67,19 @@ Detail lengkap ada di `tasks/todo.md`.
 - **File asli disimpan**, turunan dibuat dari asli. Mengubah titik fokus tidak perlu upload ulang.
 - **Tema lewat variabel CSS.** Token warna Tailwind (`bg-bg`, `text-fg`, …) dibuat punya nilai gelap dan terang; `<html data-theme>` dipasang oleh skrip kecil di `<head>` sebelum halaman digambar (tanpa kedip). Default dari admin (Gelap/Terang/Ikuti perangkat); pilihan pengunjung disimpan di browsernya. Figur Hairline mengikuti lewat atribut tema bawaan kernel.
 - **Peta hanya dimuat setelah diklik** (lebih cepat, tidak ada pelacakan pihak ketiga sebelum pengunjung memilih). Sebelum peta, tampil catatan "bisa remote". Admin diingatkan menulis kota, bukan alamat rumah.
+
+## Hasil Task 17 (spike hapus latar, 2 Des 2026)
+Diuji di Chromium (Playwright) dengan 4 gambar contoh resmi Transformers.js: foto orang, roti di rak, anjing di rumput, screenshot aplikasi. Library: `@huggingface/transformers@4.3.2` (Apache-2.0), pipeline `background-removal`.
+
+| Model (Hugging Face) | Lisensi (dicek via API HF) | Hasil |
+|---|---|---|
+| `onnx-community/ormbg-ONNX`, uint8, WASM | Apache-2.0 (asal: `schirrmacher/ormbg` Apache-2.0) | **Dipilih.** Unduh ~44 MB sekali, muat ~4,4 s, proses ~6,4 s/gambar. Orang dan hewan/objek terpisah bersih; rak roti setengah transparan (tidak ada latar jelas); screenshot hanya tersisa teks. |
+| `Xenova/modnet`, uint8, WASM | Apache-2.0 | ~1 s/gambar, tapi hanya untuk orang (sisa warna di tepi rambut); objek gagal. |
+| `onnx-community/BiRefNet_lite-ONNX` | MIT | WASM: kehabisan memori (bad_alloc). WebGPU fp16/fp32: error shader ONNX Runtime di browser uji. Tidak dipakai. |
+| `onnx-community/ISNet-ONNX` | **AGPL-3.0** | Ditolak (lisensi). |
+| `briaai/RMBG-1.4` | other (non-komersial) | Ditolak (lisensi). |
+
+Konsekuensi untuk Task 19: hapus latar selalu **opsional** dan **dipratinjau** sebelum disimpan; hint di admin: cocok untuk foto orang/produk, tidak untuk screenshot. WebGPU belum terbukti, jadi tidak diandalkan (bisa dicoba nanti sebagai percepatan dengan fallback WASM). Model dimuat dari Hugging Face (CORS diizinkan), tidak disimpan di repo.
 
 ## Risiko dan Mitigasi
 | Risiko | Dampak | Mitigasi |
