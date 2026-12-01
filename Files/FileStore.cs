@@ -1,0 +1,117 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using Portofolio.Data;
+
+namespace Portofolio.Files;
+
+/// <summary>Jenis file yang boleh diupload lewat admin.</summary>
+public enum FileKind
+{
+    /// <summary>Gambar proyek / gambar OG: JPG, PNG, WebP, maks. 2 MB.</summary>
+    Image,
+    /// <summary>CV: PDF, maks. 5 MB.</summary>
+    Pdf,
+}
+
+/// <summary>Hasil upload: file yang siap disimpan, atau pesan error berbahasa Indonesia.</summary>
+public sealed record UploadResult(StoredFile? File, string? Error)
+{
+    public bool Ok => File is not null;
+}
+
+/// <summary>
+/// Validasi dan simpan upload ke tabel <c>files</c>. Tipe file ditentukan dari isi (signature byte),
+/// bukan dari nama atau Content-Type kiriman browser. Method di sini hanya menambah/menghapus di
+/// DbContext; pemanggil yang memanggil SaveChanges, sehingga file dan data yang memakainya tersimpan bersama.
+/// </summary>
+public sealed partial class FileStore(PortfolioDb db, TimeProvider clock)
+{
+    public const long MaxImageBytes = 2 * 1024 * 1024;
+    public const long MaxPdfBytes = 5 * 1024 * 1024;
+    /// <summary>Batas body request (multipart) untuk seluruh situs: file terbesar + ruang untuk field form.</summary>
+    public const long MaxRequestBytes = MaxPdfBytes + 1024 * 1024;
+
+    private sealed record Format(string ContentType, string[] Extensions, Func<byte[], bool> Matches);
+
+    private static readonly Format Jpeg = new("image/jpeg", [".jpg", ".jpeg"], b => b is [0xFF, 0xD8, 0xFF, ..]);
+    private static readonly Format Png = new("image/png", [".png"], b => b is [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, ..]);
+    private static readonly Format Webp = new("image/webp", [".webp"],
+        b => b.Length >= 12 && b.AsSpan(0, 4).SequenceEqual("RIFF"u8) && b.AsSpan(8, 4).SequenceEqual("WEBP"u8));
+    private static readonly Format Pdf = new("application/pdf", [".pdf"], b => b is [0x25, 0x50, 0x44, 0x46, 0x2D, ..]); // %PDF-
+
+    private static Format[] Allowed(FileKind kind) => kind == FileKind.Image ? [Jpeg, Png, Webp] : [Pdf];
+
+    public static string Describe(FileKind kind) =>
+        kind == FileKind.Image ? "gambar JPG, PNG, atau WebP maksimal 2 MB" : "PDF maksimal 5 MB";
+
+    /// <summary>Validasi lalu tambahkan ke DbContext (belum disimpan). Upload kosong (null) bukan error: hasilnya File = null, Error = null.</summary>
+    public async Task<UploadResult> AddAsync(IFormFile? upload, FileKind kind, CancellationToken ct = default)
+    {
+        if (upload is null)
+        {
+            return new(null, null);
+        }
+
+        var max = kind == FileKind.Image ? MaxImageBytes : MaxPdfBytes;
+        if (upload.Length == 0)
+        {
+            return new(null, "File kosong.");
+        }
+        if (upload.Length > max)
+        {
+            return new(null, $"File terlalu besar ({upload.Length / 1024.0 / 1024.0:0.0} MB). Gunakan {Describe(kind)}.");
+        }
+
+        var ext = Path.GetExtension(upload.FileName).ToLowerInvariant();
+        var format = Allowed(kind).FirstOrDefault(f => f.Extensions.Contains(ext));
+        if (format is null)
+        {
+            return new(null, $"Jenis file tidak didukung. Gunakan {Describe(kind)}.");
+        }
+
+        using var buffer = new MemoryStream((int)upload.Length);
+        await upload.CopyToAsync(buffer, ct);
+        var bytes = buffer.ToArray();
+        if (!format.Matches(bytes))
+        {
+            return new(null, $"Isi file tidak cocok dengan ekstensinya ({ext}). Gunakan {Describe(kind)}.");
+        }
+
+        var file = new StoredFile
+        {
+            Id = Guid.NewGuid(),
+            FileName = SafeName(upload.FileName, format.Extensions[0]),
+            ContentType = format.ContentType,
+            Content = bytes,
+            Length = bytes.LongLength,
+            CreatedAt = clock.GetUtcNow(),
+        };
+        db.Files.Add(file);
+        return new(file, null);
+    }
+
+    /// <summary>Tandai file untuk dihapus (belum disimpan). Aman dipanggil dengan null atau id yang tidak ada.</summary>
+    public async Task RemoveAsync(Guid? id, CancellationToken ct = default)
+    {
+        if (id is { } x && await db.Files.FindAsync([x], ct) is { } file)
+        {
+            db.Files.Remove(file);
+        }
+    }
+
+    /// <summary>Nama file yang aman untuk header: huruf/angka/tanda hubung/garis bawah, maks. 80 karakter + ekstensi.</summary>
+    public static string SafeName(string original, string fallbackExt)
+    {
+        var ext = Path.GetExtension(original).ToLowerInvariant();
+        // "Résumé" → "Resume": pisahkan aksen (FormD) lalu buang tanda aksennya, bukan diganti tanda hubung.
+        var stem = new string([.. Path.GetFileNameWithoutExtension(original).Normalize(NormalizationForm.FormD)
+            .Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)]);
+        var cleaned = UnsafeChars().Replace(stem, "-").Trim('-', '.', '_');
+        if (cleaned.Length > 80) cleaned = cleaned[..80].TrimEnd('-');
+        if (cleaned.Length == 0) cleaned = "file";
+        return cleaned + (string.IsNullOrEmpty(ext) ? fallbackExt : ext);
+    }
+
+    [GeneratedRegex(@"[^A-Za-z0-9_-]+")]
+    private static partial Regex UnsafeChars();
+}
