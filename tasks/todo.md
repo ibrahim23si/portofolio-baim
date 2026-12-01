@@ -198,14 +198,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 11b: Figur laci mengikuti proyek
+## Task 11b: Figur laci mengikuti proyek ✅
 
 **Deskripsi:** Jumlah kartu di laci = jumlah proyek di database (paling sedikit 1, paling banyak 12 agar tetap terbaca di 240px); kamera menyesuaikan skala supaya laci selalu muat. Caption di bawah figur menampilkan judul proyek yang disentuh, dan klik/tap kartu membuka `/projects/{slug}`. Kartu depan = proyek pertama di urutan admin. Tanpa data (mis. di bench Hairline), figur tetap 7 kartu, jadi `look.mjs` tetap bisa memeriksanya.
 
 **Kriteria penerimaan:**
-- [ ] 1, 3, 7, dan 12 proyek menghasilkan 1, 3, 7, dan 12 kartu, semuanya di dalam frame
-- [ ] Hover menampilkan judul proyek yang benar; klik membuka halaman detailnya
-- [ ] `look.mjs` lolos untuk figur (validator, frame, read-out, console)
+- [x] 1, 3, 7, dan 12 proyek menghasilkan 1, 3, 7, dan 12 kartu, semuanya di dalam frame
+- [x] Hover menampilkan judul proyek yang benar; klik membuka halaman detailnya
+- [x] `look.mjs` lolos untuk figur (validator, frame, read-out, console)
 
 **Verifikasi:**
 - [ ] Test: beranda mengirim jumlah dan daftar proyek ke figur

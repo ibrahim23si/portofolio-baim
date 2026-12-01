@@ -17,7 +17,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 - `Pages/Index.cshtml(.cs)` memuat `HomeContent` sekali lalu meneruskannya sebagai model ke partial di `Pages/Shared/Sections/` — satu partial per section; `<portfolio-section>` (`TagHelpers/SectionTagHelper.cs`) adalah wrapper bersama.
 - `wwwroot/` — aset statis (CSS hasil build, JS kecil, `og.png` cadangan, figur Hairline). Gambar proyek dan CV diupload lewat admin, bukan ditaruh di sini.
 - `Seo/SeoEndpoints.cs` — `/sitemap.xml` dan `/robots.txt`. Meta OG/canonical ada di `_Layout.cshtml`; halaman bisa mengisi `ViewData["Title"|"Description"|"OgType"|"NoIndex"]`.
-- `wwwroot/hairline/kernel.js` — engine Hairline, **jangan diedit**. `laci.js` adalah figurnya; `wwwroot/js/hero-figure.js` memasangnya ke `#hero-figure`.
+- `wwwroot/hairline/kernel.js` — engine Hairline, **jangan diedit**. `laci.js` adalah figurnya (maks. 200 baris, aturan Hairline): jumlah kartu dari `data-cards` di stage (1–12; 7 jika tidak ada, mis. di bench). `wwwroot/js/hero-figure.js` memasangnya ke `#hero-figure`, menerjemahkan read-out `proyek NN` jadi judul dari `data-projects`, dan membuka `/projects/{slug}` saat kartu diklik/di-tap. Data itu diisi `_Hero.cshtml` dari database.
 - `hairline/` — pratinjau figur (bench HTML + gambar dari `look.mjs`), tidak ikut dipublikasikan.
 - `legacy-nextjs/` — kode Next.js lama, hanya arsip. Boleh dihapus.
 
@@ -32,6 +32,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 - Gambar OG cadangan (`wwwroot/og.png`) dibuat dari situs yang berjalan: `node tools/og-image.mjs`.
 - Ubah figur: edit `wwwroot/hairline/laci.js`, lalu dari folder `hairline/` jalankan
   `node ~/.claude/skills/hairline-create/look.mjs ../wwwroot/hairline/laci.js --answer 38,37,49 --edge 0,56,48 --edge 76,0,50`
+  (memeriksa 7 kartu). Validator menolak bench yang diubah, jadi jumlah kartu lain (1–12) dicek di situs: tambah proyek di database lalu lihat Hero.
 
 ## Konvensi
 - Teks UI berbahasa Indonesia.
