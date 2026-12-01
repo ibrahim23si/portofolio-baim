@@ -20,25 +20,20 @@ Buka http://localhost:3000. Saat mengubah class Tailwind, jalankan juga `npm run
 
 ## Panel admin
 
-Konten dikelola di `/admin` (satu akun). Username dan **hash** password dibaca dari konfigurasi, tidak pernah dari repo.
+Konten dikelola di `/admin` (satu akun). Username dan **hash** password dibaca dari konfigurasi, tidak pernah dari repo. Jangan pernah menulis password di file atau di chat.
 
-1. Buat hash password (minimal 12 karakter; password tidak tampil saat diketik):
+**Di laptop** (sekali saja; disimpan di folder profil user, di luar repo):
 
-   ```bash
-   dotnet run -- hash-password
-   ```
+```bash
+dotnet run -- set-admin
+```
 
-2. Simpan di laptop (disimpan di folder profil user, di luar repo):
+Ketik username (Enter = `baim`) lalu password minimal 12 karakter dua kali. Huruf tidak tampil saat diketik, itu normal. Setelah itu restart `dotnet watch` dan login di http://localhost:3000/admin.
 
-   ```bash
-   dotnet user-secrets set "Admin:Username" "baim"
-   dotnet user-secrets set "Admin:PasswordHash" "<hash dari langkah 1>"
-   ```
+**Di Render:** buat hash dengan `dotnet run -- hash-password`, lalu isi variabel lingkungan `Admin__Username` dan `Admin__PasswordHash` (isi dengan **hash**-nya, bukan password).
 
-3. Di Render: isi variabel lingkungan `Admin__Username` dan `Admin__PasswordHash` dengan nilai yang sama.
-
-Lupa password? Ulangi langkah 1, ganti `Admin:PasswordHash` (lokal) atau `Admin__PasswordHash` (Render), lalu restart.
-Login dibatasi 5 percobaan per menit per IP.
+Lupa password? Jalankan lagi perintah di atas (lokal) atau ganti `Admin__PasswordHash` (Render), lalu restart.
+Login dibatasi 5 percobaan per menit per IP. Jika yang terisi ternyata bukan hash, aplikasi menulis peringatan di log saat start.
 
 ## Mengubah konten
 
