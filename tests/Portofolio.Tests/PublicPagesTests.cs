@@ -102,6 +102,12 @@ public sealed class PublicPagesTests(PostgresFixture pg) : AppTest(pg)
         Assert.Contains($"content=\"{PortfolioFactory.SiteUrl}/og.png\"", await Get("/"));
     }
 
+    [Fact]
+    public async Task Health_check_answers_without_touching_content()
+    {
+        Assert.Equal("ok", await Get("/healthz"));
+    }
+
     private async Task<string> Get(string path)
     {
         using var client = App.CreateClient();
