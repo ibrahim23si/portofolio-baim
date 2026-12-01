@@ -70,6 +70,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStatusCodePagesWithReExecute("/NotFound");
 app.UseAdminHeaders();
+app.UseUploadLimit();
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();

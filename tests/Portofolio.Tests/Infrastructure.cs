@@ -59,6 +59,20 @@ public sealed class PortfolioFactory(string connectionString, bool adminConfigur
     public HttpClient CreateBrowser() =>
         CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
 
+    /// <summary>Browser yang sudah login sebagai admin.</summary>
+    public async Task<HttpClient> LoginAsync()
+    {
+        var browser = CreateBrowser();
+        var page = await browser.GetStringAsync("/admin/login");
+        var res = await browser.PostAsync("/admin/login", Forms.Encoded(
+            ("Input.Username", AdminUsername), ("Input.Password", AdminPassword), ("__RequestVerificationToken", Forms.Token(page))));
+        if (res.StatusCode != System.Net.HttpStatusCode.Redirect)
+        {
+            throw new InvalidOperationException($"Login test gagal: {(int)res.StatusCode}");
+        }
+        return browser;
+    }
+
     /// <summary>Jalankan aksi dengan DbContext baru (scope sendiri).</summary>
     public async Task<T> WithDbAsync<T>(Func<PortfolioDb, Task<T>> action)
     {
@@ -68,6 +82,33 @@ public sealed class PortfolioFactory(string connectionString, bool adminConfigur
 
     public Task WithDbAsync(Func<PortfolioDb, Task> action) =>
         WithDbAsync(async db => { await action(db); return true; });
+}
+
+/// <summary>Bantuan untuk mengirim form seperti browser.</summary>
+public static partial class Forms
+{
+    public static System.Net.Http.FormUrlEncodedContent Encoded(params (string Key, string Value)[] fields) =>
+        new(fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value)));
+
+    /// <summary>Form multipart: field teks + file (nama field, nama file, isi).</summary>
+    public static MultipartFormDataContent Multipart(
+        IEnumerable<(string Key, string Value)> fields, params (string Field, string FileName, byte[] Bytes)[] files)
+    {
+        var content = new MultipartFormDataContent();
+        foreach (var (k, v) in fields) content.Add(new StringContent(v), k);
+        foreach (var (field, name, bytes) in files) content.Add(new ByteArrayContent(bytes), field, name);
+        return content;
+    }
+
+    public static string Token(string html)
+    {
+        var m = TokenRegex().Match(html);
+        if (!m.Success) throw new InvalidOperationException("Token antiforgery tidak ditemukan.");
+        return System.Net.WebUtility.HtmlDecode(m.Groups[1].Value);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("""name="__RequestVerificationToken" type="hidden" value="([^"]+)" """)]
+    private static partial System.Text.RegularExpressions.Regex TokenRegex();
 }
 
 /// <summary>Basis kelas test: satu aplikasi + database bersih per kelas test.</summary>
