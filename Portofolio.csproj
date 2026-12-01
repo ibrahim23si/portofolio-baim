@@ -6,8 +6,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Portofolio</RootNamespace>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;legacy-nextjs/**;hairline/**;tasks/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;legacy-nextjs/**;hairline/**;tasks/**;tests/**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
 
   <!-- Tailwind: Styles/app.css → wwwroot/css/site.css, sebelum build (butuh `npm install` sekali). -->
   <Target Name="TailwindBuild" BeforeTargets="BeforeBuild" Condition="Exists('node_modules')">

@@ -1,10 +1,27 @@
+using Microsoft.EntityFrameworkCore;
+using Portofolio.Data;
 using Portofolio.Seo;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddDbContext<PortfolioDb>((sp, o) =>
+    o.UseNpgsql(ConnectionString.Resolve(sp.GetRequiredService<IConfiguration>())));
 
 var app = builder.Build();
+
+// Buat/perbarui tabel dan isi konten awal (hanya jika database masih kosong).
+// Jika gagal (mis. connection string kosong/salah), catat alasannya dan berhenti dengan exit code 1,
+// supaya log hosting jelas dan container tidak menggantung.
+try
+{
+    await Seeder.MigrateAndSeedAsync(app.Services);
+}
+catch (Exception ex)
+{
+    app.Logger.LogCritical(ex, "Gagal menyiapkan database: {Message}", ex.Message);
+    return 1;
+}
 
 if (!app.Environment.IsDevelopment())
 {
@@ -21,4 +38,8 @@ app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 app.MapSeo();
 
-app.Run();
+await app.RunAsync();
+return 0;
+
+/// <summary>Dibuka untuk WebApplicationFactory di proyek test.</summary>
+public partial class Program;

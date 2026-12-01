@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Portofolio.Data;
+using Portofolio.Data.Static;
 
 namespace Portofolio.Pages.Projects;
 
