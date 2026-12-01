@@ -129,7 +129,7 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
             var ordered = await db.Projects.OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync(ct);
             project = new Project { CreatedAt = now };
             ordered.Insert(0, project);
-            ProjectOrder.Renumber(ordered);
+            Ordering.Renumber(ordered);
             db.Projects.Add(project);
         }
 
