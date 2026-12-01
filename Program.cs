@@ -1,12 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Portofolio.Data;
 using Portofolio.Seo;
+using Portofolio.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 builder.Services.AddDbContext<PortfolioDb>((sp, o) =>
     o.UseNpgsql(ConnectionString.Resolve(sp.GetRequiredService<IConfiguration>())));
+builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site"));
+builder.Services.AddSingleton<SiteUrls>();
+builder.Services.AddScoped<ContentReader>();
 
 var app = builder.Build();
 

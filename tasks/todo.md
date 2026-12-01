@@ -180,14 +180,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 11: Halaman publik membaca dari database
+## Task 11: Halaman publik membaca dari database ✅
 
 **Deskripsi:** Ganti `SiteContent` statis dengan layanan baca (`IContentReader`) yang di-inject ke partial, halaman detail, sitemap, dan layout. `SiteUrl` pindah ke konfigurasi `Site:Url`. Isi `Profile.cs` dipindah ke `Data/SeedData.cs`, lalu `Profile.cs` dihapus.
 
 **Kriteria penerimaan:**
-- [ ] HTML beranda, halaman detail, sitemap, dan robots identik dengan sebelum perubahan (kecuali hash aset)
-- [ ] Mengubah satu baris di database langsung terlihat di beranda tanpa restart
-- [ ] Tidak ada lagi konten yang ditulis di kode C#/Razor selain label UI
+- [x] HTML beranda, halaman detail, sitemap, dan robots identik dengan sebelum perubahan (kecuali hash aset)
+- [x] Mengubah satu baris di database langsung terlihat di beranda tanpa restart
+- [x] Tidak ada lagi konten yang ditulis di kode C#/Razor selain label UI
 
 **Verifikasi:**
 - [ ] Test: beranda menampilkan data seed; `/projects/{slug}` dari database; slug tak dikenal → 404

@@ -1,9 +1,10 @@
+@model SiteProfile
 <portfolio-section id="about" title="Tentang Saya">
     <div class="max-w-3xl space-y-4 text-lg text-muted">
-        @foreach (var paragraph in SiteContent.Profile.About)
+        @foreach (var paragraph in Model.About)
         {
             <p>@paragraph</p>
         }
-        <p class="text-sm">📍 @SiteContent.Profile.Location</p>
+        <p class="text-sm">📍 @Model.Location</p>
     </div>
 </portfolio-section>

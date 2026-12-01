@@ -1,12 +1,13 @@
 @page
+@model IndexModel
 
 <main class="mx-auto max-w-5xl px-6">
-    <partial name="Sections/_Hero" />
-    <partial name="Sections/_About" />
-    <partial name="Sections/_Skills" />
-    <partial name="Sections/_Projects" />
-    <partial name="Sections/_Experience" />
-    <partial name="Sections/_Contact" />
+    <partial name="Sections/_Hero" model="Model.Home.Profile" />
+    <partial name="Sections/_About" model="Model.Home.Profile" />
+    <partial name="Sections/_Skills" model="Model.Home.Skills" />
+    <partial name="Sections/_Projects" model="Model.Home.Projects" />
+    <partial name="Sections/_Experience" model="Model.Home.Experiences" />
+    <partial name="Sections/_Contact" model="Model.Home" />
 </main>
 
 @section Scripts {

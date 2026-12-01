@@ -11,10 +11,11 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 ## Struktur
 - `Data/Entities.cs`, `Data/PortfolioDb.cs` — model database (tabel `site_profile`, `social_links`, `skill_groups`, `projects`, `experiences`, `files`). Migrasi di `Data/Migrations/`, dijalankan otomatis saat startup oleh `Data/Seeder.cs` (seed hanya jika database kosong).
 - `Data/ConnectionString.cs` — menerima format Npgsql maupun URI Neon (`postgresql://...`).
-- `Data/Profile.cs` (namespace `Portofolio.Data.Static`, **sementara**: dipakai halaman publik dan seed sampai Task 11) — sumber konten lama (profil, skill, proyek, pengalaman). Tambah/ubah konten di sini, jangan hard-code teks di halaman. Diakses lewat `SiteContent` (jangan dinamai `Content`: bentrok dengan method `PageModel.Content()` di Razor Pages).
-- `Pages/Shared/Sections/` — satu partial per section; `<portfolio-section>` (`TagHelpers/SectionTagHelper.cs`) adalah wrapper bersama.
-- `Pages/Index.cshtml` — urutan section.
-- `wwwroot/` — gambar proyek, `cv.pdf`, favicon, JS kecil.
+- **Konten ada di database**, dikelola lewat panel admin (sedang dibangun, Task 12–16). `Data/SeedData.cs` hanya konten AWAL untuk database kosong; mengubahnya tidak mengubah situs yang sudah berjalan.
+- `Services/ContentReader.cs` — baca konten untuk halaman publik (scoped; profil di-cache per request; `TryGetProfileAsync` untuk layout agar Error/404 tetap tampil saat DB mati). `Services/SiteUrls.cs` — URL absolut dari konfigurasi `Site:Url` (Render: `Site__Url`) dan URL file `/files/{id}`.
+- Jangan namai apa pun `Content` di Razor Pages: bentrok dengan method `PageModel.Content()`.
+- `Pages/Index.cshtml(.cs)` memuat `HomeContent` sekali lalu meneruskannya sebagai model ke partial di `Pages/Shared/Sections/` — satu partial per section; `<portfolio-section>` (`TagHelpers/SectionTagHelper.cs`) adalah wrapper bersama.
+- `wwwroot/` — aset statis (CSS hasil build, JS kecil, `og.png` cadangan, figur Hairline). Gambar proyek dan CV diupload lewat admin, bukan ditaruh di sini.
 - `Seo/SeoEndpoints.cs` — `/sitemap.xml` dan `/robots.txt`. Meta OG/canonical ada di `_Layout.cshtml`; halaman bisa mengisi `ViewData["Title"|"Description"|"OgType"|"NoIndex"]`.
 - `wwwroot/hairline/kernel.js` — engine Hairline, **jangan diedit**. `laci.js` adalah figurnya; `wwwroot/js/hero-figure.js` memasangnya ke `#hero-figure`.
 - `hairline/` — pratinjau figur (bench HTML + gambar dari `look.mjs`), tidak ikut dipublikasikan.
@@ -28,7 +29,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 - Migrasi baru setelah mengubah entitas: `dotnet ef migrations add <Nama> --output-dir Data/Migrations` (tool lokal di `dotnet-tools.json`; `dotnet tool restore` sekali)
 - Jangan buat file `.sln` di root: root sudah punya `Portofolio.csproj`, dan `dotnet build` akan menolak dua file proyek.
 - Deploy: Render (Docker, `render.yaml`). Uji image lokal: `docker build -t portofolio-baim . && docker run -e PORT=10000 -p 10000:10000 -e "ConnectionStrings__Default=postgresql://portofolio:portofolio@host.docker.internal:5433/portofolio?sslmode=disable" portofolio-baim`
-- Gambar OG (`wwwroot/og.png`) dibuat dari situs yang berjalan: `node tools/og-image.mjs`. Jalankan ulang setiap kali profil berubah.
+- Gambar OG cadangan (`wwwroot/og.png`) dibuat dari situs yang berjalan: `node tools/og-image.mjs`.
 - Ubah figur: edit `wwwroot/hairline/laci.js`, lalu dari folder `hairline/` jalankan
   `node ~/.claude/skills/hairline-create/look.mjs ../wwwroot/hairline/laci.js --answer 38,37,49 --edge 0,56,48 --edge 76,0,50`
 
@@ -37,7 +38,7 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 - Render di server secara default; JS hanya untuk interaktivitas kecil, sebagai file di `wwwroot/js/`.
 - Gunakan token warna (`bg-card`, `text-muted`, `border-line`, `text-accent`), bukan hex langsung.
 - Kelas Tailwind hanya dipindai dari `Pages/` dan `TagHelpers/` (lihat `@source` di `Styles/app.css`).
-- Nilai bertanda `TODO` di `Data/Profile.cs` masih placeholder.
+- Teks bertanda `TODO` di konten awal (`SeedData.cs`) masih placeholder; diganti lewat admin (Task 8).
 
 ## Roadmap
 Lihat `tasks/plan.md` dan `tasks/todo.md`.

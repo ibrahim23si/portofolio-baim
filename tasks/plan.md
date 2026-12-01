@@ -35,7 +35,7 @@ Detail lengkap ada di `tasks/todo.md`.
 
 ### Fase 3: Panel Admin
 - [x] Task 10: Database Postgres + seed (tampilan tidak berubah)
-- [ ] Task 11: Halaman publik membaca dari database
+- [x] Task 11: Halaman publik membaca dari database
 - [ ] Task 11b: Figur laci mengikuti jumlah proyek (judul di caption, klik membuka detail)
 - [ ] Checkpoint A: situs tampil identik, tapi datanya dari database
 - [ ] Task 12: Login admin

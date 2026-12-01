@@ -1,12 +1,15 @@
+@inject ContentReader Site
+@inject SiteUrls Urls
 @{
-    var p = SiteContent.Profile;
-    var siteName = $"{p.Name} ({p.Nickname}) — Portofolio";
+    // null jika database bermasalah: halaman Error/404 tetap tampil dengan teks cadangan.
+    var p = await Site.TryGetProfileAsync();
+    var siteName = p is null ? "Portofolio" : $"{p.Name} ({p.Nickname}) — Portofolio";
     var title = ViewData["Title"] as string ?? siteName;
-    var description = ViewData["Description"] as string ?? p.Tagline;
+    var description = ViewData["Description"] as string ?? p?.Tagline ?? "";
     var ogType = ViewData["OgType"] as string ?? "website";
-    var noIndex = ViewData["NoIndex"] is true;
-    var url = SiteContent.AbsoluteUrl(Context.Request.Path.Value ?? "/");
-    var image = SiteContent.AbsoluteUrl("/og.png");
+    var noIndex = ViewData["NoIndex"] is true || p is null;
+    var url = Urls.Absolute(Context.Request.Path.Value ?? "/");
+    var image = Urls.OgImage(p);
 }
 <!DOCTYPE html>
 <html lang="id">
@@ -45,9 +48,9 @@
     <script src="~/js/reveal.js" asp-append-version="true" defer></script>
 </head>
 <body class="flex min-h-screen flex-col font-sans antialiased">
-    <partial name="Sections/_Navbar" />
+    <partial name="Sections/_Navbar" model="p" />
     @RenderBody()
-    <partial name="Sections/_Footer" />
+    <partial name="Sections/_Footer" model="p" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

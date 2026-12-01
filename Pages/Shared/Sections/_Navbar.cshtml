@@ -1,3 +1,4 @@
+@model SiteProfile?
 @{
     var links = new[]
     {
@@ -10,7 +11,7 @@
 }
 <header class="sticky top-0 z-50 border-b border-line bg-bg/80 backdrop-blur">
     <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4" aria-label="Navigasi utama">
-        <a href="/" class="font-bold">@SiteContent.Profile.Nickname.</a>
+        <a href="/" class="font-bold">@(Model?.Nickname ?? "Portofolio").</a>
 
         <ul class="hidden gap-6 text-sm text-muted md:flex">
             @foreach (var (href, label) in links)
