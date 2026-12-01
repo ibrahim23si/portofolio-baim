@@ -2,11 +2,12 @@
 @model Portofolio.Pages.Projects.DetailModel
 @{
     var p = Model.Project;
-    var profile = SiteContent.Profile;
+    var profile = Model.Profile;
     ViewData["Title"] = $"{p.Title} — {profile.Name} ({profile.Nickname})";
     ViewData["Description"] = p.Description;
     ViewData["OgType"] = "article";
     var paragraphs = p.Details is { Count: > 0 } ? p.Details : [p.Description];
+    var image = SiteUrls.File(p.ImageFileId);
 }
 <main class="mx-auto max-w-3xl px-6 py-16">
     <a href="/#projects" class="text-sm text-muted hover:text-fg">← Kembali ke proyek</a>
@@ -21,9 +22,9 @@
             }
         </div>
 
-        @if (p.Image is not null)
+        @if (image is not null)
         {
-            <img src="@p.Image" alt="Tampilan @p.Title" width="1600" height="900" decoding="async"
+            <img src="@image" alt="Tampilan @p.Title" width="1600" height="900" decoding="async"
                  class="mt-10 aspect-video w-full rounded-lg border border-line object-cover" />
         }
 
@@ -34,17 +35,17 @@
             }
         </div>
 
-        @if (p.Href is not null || p.Repo is not null)
+        @if (p.DemoUrl is not null || p.RepoUrl is not null)
         {
             <div class="mt-10 flex gap-4">
-                @if (p.Href is not null)
+                @if (p.DemoUrl is not null)
                 {
-                    <a href="@p.Href" target="_blank" rel="noopener noreferrer"
+                    <a href="@p.DemoUrl" target="_blank" rel="noopener noreferrer"
                        class="rounded-md bg-accent px-5 py-3 font-medium text-white hover:opacity-90">Lihat Demo</a>
                 }
-                @if (p.Repo is not null)
+                @if (p.RepoUrl is not null)
                 {
-                    <a href="@p.Repo" target="_blank" rel="noopener noreferrer"
+                    <a href="@p.RepoUrl" target="_blank" rel="noopener noreferrer"
                        class="rounded-md border border-line px-5 py-3 font-medium hover:bg-card">Lihat Repo</a>
                 }
             </div>

@@ -1,3 +1,4 @@
+@model SiteProfile?
 <footer class="mt-auto border-t border-line py-8 text-center text-sm text-muted">
-    © @DateTime.Now.Year @SiteContent.Profile.Name. Dibangun dengan ASP.NET Core & Tailwind CSS.
+    © @DateTime.Now.Year @(Model?.Name ?? "Portofolio"). Dibangun dengan ASP.NET Core & Tailwind CSS.
 </footer>

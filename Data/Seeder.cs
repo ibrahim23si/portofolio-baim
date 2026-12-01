@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Portofolio.Data.Static;
 
 namespace Portofolio.Data;
 
@@ -16,8 +15,8 @@ public static class Seeder
     }
 
     /// <summary>
-    /// Mengisi konten awal hanya jika belum ada profil. Idempotent: aman dipanggil berulang kali,
-    /// dan tidak pernah menimpa data yang sudah diubah lewat admin.
+    /// Mengisi konten awal (<see cref="SeedData"/>) hanya jika belum ada profil. Idempotent: aman dipanggil
+    /// berulang kali, dan tidak pernah menimpa data yang sudah diubah lewat admin.
     /// </summary>
     public static async Task<bool> SeedAsync(PortfolioDb db, CancellationToken ct = default)
     {
@@ -27,40 +26,11 @@ public static class Seeder
         }
 
         var now = DateTimeOffset.UtcNow;
-        var p = SiteContent.Profile;
-
-        db.Profiles.Add(new SiteProfile
-        {
-            Name = p.Name,
-            Nickname = p.Nickname,
-            Role = p.Role,
-            Location = p.Location,
-            Tagline = p.Tagline,
-            About = [.. p.About],
-            Email = p.Email,
-            UpdatedAt = now,
-        });
-
-        db.SocialLinks.AddRange(p.Socials.Select((s, i) => new SocialLink { Label = s.Label, Href = s.Href, SortOrder = i }));
-        db.SkillGroups.AddRange(SiteContent.Skills.Select((s, i) => new SkillGroup { Name = s.Group, Items = [.. s.Items], SortOrder = i }));
-        db.Projects.AddRange(SiteContent.Projects.Select((x, i) => new Project
-        {
-            Slug = x.Slug,
-            Title = x.Title,
-            Description = x.Description,
-            Tags = [.. x.Tags],
-            Details = [.. x.Details ?? []],
-            DemoUrl = x.Href,
-            RepoUrl = x.Repo,
-            // x.Image (placeholder contoh.svg) sengaja tidak di-seed: gambar diupload lewat admin.
-            SortOrder = i,
-            CreatedAt = now,
-            UpdatedAt = now,
-        }));
-        db.Experiences.AddRange(SiteContent.Experiences.Select((e, i) => new Experience
-        {
-            Period = e.Period, Title = e.Title, Org = e.Org, Points = [.. e.Points], SortOrder = i,
-        }));
+        db.Profiles.Add(SeedData.Profile(now));
+        db.SocialLinks.AddRange(SeedData.Socials());
+        db.SkillGroups.AddRange(SeedData.Skills());
+        db.Projects.AddRange(SeedData.Projects(now));
+        db.Experiences.AddRange(SeedData.Experiences());
 
         await db.SaveChangesAsync(ct);
         return true;

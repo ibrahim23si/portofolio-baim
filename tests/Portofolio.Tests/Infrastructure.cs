@@ -36,12 +36,15 @@ public sealed class PostgresCollection : ICollectionFixture<PostgresFixture>
 /// <summary>Aplikasi lengkap di memori, terhubung ke database test sendiri.</summary>
 public sealed class PortfolioFactory(string connectionString) : WebApplicationFactory<Program>
 {
+    public const string SiteUrl = "https://baim.test";
+
     public string ConnectionString { get; } = connectionString;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
+        builder.UseSetting("Site:Url", SiteUrl);
     }
 
     /// <summary>Jalankan aksi dengan DbContext baru (scope sendiri).</summary>

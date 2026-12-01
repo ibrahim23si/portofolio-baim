@@ -1,9 +1,10 @@
+@model IReadOnlyList<SkillGroup>
 <portfolio-section id="skills" title="Keahlian">
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        @foreach (var s in SiteContent.Skills)
+        @foreach (var s in Model)
         {
             <div class="rounded-lg border border-line bg-card p-5">
-                <h3 class="mb-3 font-semibold">@s.Group</h3>
+                <h3 class="mb-3 font-semibold">@s.Name</h3>
                 <div class="flex flex-wrap gap-2">
                     @foreach (var item in s.Items)
                     {

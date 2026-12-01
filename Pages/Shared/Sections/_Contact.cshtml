@@ -1,11 +1,12 @@
+@model HomeContent
 <portfolio-section id="contact" title="Kontak">
     <h3 class="text-3xl font-bold">Mari berkolaborasi.</h3>
     <p class="mt-3 text-muted">Terbuka untuk proyek, magang, dan diskusi.</p>
-    <a href="mailto:@SiteContent.Profile.Email" class="mt-6 inline-block text-xl text-accent underline">
-        @SiteContent.Profile.Email
+    <a href="mailto:@Model.Profile.Email" class="mt-6 inline-block text-xl text-accent underline">
+        @Model.Profile.Email
     </a>
     <ul class="mt-6 flex gap-6 text-muted">
-        @foreach (var s in SiteContent.Profile.Socials)
+        @foreach (var s in Model.Socials)
         {
             <li><a href="@s.Href" target="_blank" rel="noopener noreferrer" class="hover:text-fg">@s.Label</a></li>
         }

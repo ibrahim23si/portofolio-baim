@@ -20,4 +20,4 @@ Buka http://localhost:3000. Saat mengubah class Tailwind, jalankan juga `npm run
 
 ## Mengubah konten
 
-Semua teks ada di `Data/Profile.cs`. Lihat `CLAUDE.md` untuk struktur dan perintah lainnya.
+Konten disimpan di database PostgreSQL dan (setelah panel admin selesai) diubah lewat `/admin`, bukan lewat kode. Lihat `CLAUDE.md` untuk struktur dan perintah lainnya.

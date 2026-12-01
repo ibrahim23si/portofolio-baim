@@ -1,6 +1,7 @@
+@model IReadOnlyList<Experience>
 <portfolio-section id="experience" title="Pengalaman">
     <ol class="space-y-8 border-l border-line pl-6">
-        @foreach (var e in SiteContent.Experiences)
+        @foreach (var e in Model)
         {
             <li>
                 <p class="text-sm text-muted">@e.Period</p>
