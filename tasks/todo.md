@@ -335,6 +335,7 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 **Kriteria penerimaan:**
 - [x] `docker build` + `docker run` menampilkan situs secara lokal (diuji dengan PORT=10000 seperti Render, dan tanpa PORT di 8080)
 - [x] Repo GitHub `ibrahim23si/portofolio-baim` (public) berisi semua commit
+- [x] `render.yaml` mendeklarasikan semua variabel (sync: false), health check `/healthz` tanpa database; simulasi Production di Docker lolos
 - [ ] Situs live; migrasi dan seed berjalan di Neon; `/sitemap.xml` memakai domain produksi
 - [ ] Login admin berfungsi di produksi dan tetap berlaku setelah redeploy
 - [ ] Pratinjau link (mis. WhatsApp) menampilkan gambar OG

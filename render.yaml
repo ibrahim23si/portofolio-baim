@@ -1,5 +1,5 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
-# Di dashboard Render: New → Blueprint → pilih repo ini.
+# Di dashboard Render: New → Blueprint → pilih repo ini → isi variabel yang ditanyakan → Apply.
 services:
   - type: web
     name: portofolio-baim
@@ -7,5 +7,18 @@ services:
     plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /
+    # Health check tanpa database, supaya Neon tetap bisa "tidur" saat situs sepi.
+    healthCheckPath: /healthz
     autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Rahasia/nilai per-deploy: sync: false = ditanyakan saat Blueprint dibuat, tidak pernah ada di repo.
+      - key: ConnectionStrings__Default
+        sync: false # connection string dari Neon (postgresql://…?sslmode=require), boleh ditempel apa adanya
+      - key: Admin__Username
+        sync: false # mis. baim
+      - key: Admin__PasswordHash
+        sync: false # HASIL `dotnet run -- hash-password`, BUKAN password-nya
+      - key: Site__Url
+        sync: false # mis. https://portofolio-baim.onrender.com (tanpa garis miring di akhir)

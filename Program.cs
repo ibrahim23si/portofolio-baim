@@ -84,6 +84,9 @@ app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 app.MapSeo();
 app.MapFiles();
+// Untuk health check Render: tanpa database, jadi Neon tetap bisa "tidur" saat situs sepi.
+// (Database sudah dipastikan bisa dipakai saat startup: migrasi gagal = aplikasi berhenti.)
+app.MapGet("/healthz", () => Results.Text("ok"));
 
 await app.RunAsync();
 return 0;

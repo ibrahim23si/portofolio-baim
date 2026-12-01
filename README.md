@@ -38,3 +38,18 @@ Login dibatasi 5 percobaan per menit per IP. Jika yang terisi ternyata bukan has
 ## Mengubah konten
 
 Konten disimpan di database PostgreSQL dan (setelah panel admin selesai) diubah lewat `/admin`, bukan lewat kode. Lihat `CLAUDE.md` untuk struktur dan perintah lainnya.
+
+## Deploy (Render + Neon)
+
+1. **Neon** (database, gratis): daftar di neon.tech → buat project, region **AWS Asia Pacific (Singapore)** → salin connection string (**matikan "Connection pooling"**; bentuknya `postgresql://…@ep-….ap-southeast-1.aws.neon.tech/neondb?sslmode=require`).
+2. **Hash password admin**: `dotnet run -- hash-password` (simpan hasilnya; jangan pernah kirim password-nya ke siapa pun).
+3. **Render**: New → **Blueprint** → pilih repo ini. Render membaca `render.yaml` dan menanyakan:
+   - `ConnectionStrings__Default`: connection string Neon (tempel apa adanya)
+   - `Admin__Username`: mis. `baim`
+   - `Admin__PasswordHash`: hasil langkah 2
+   - `Site__Url`: `https://portofolio-baim.onrender.com` (sesuaikan jika Render memberi nama lain; bisa diubah setelah deploy)
+4. Tunggu status **Live** (build pertama 5–10 menit). Saat pertama jalan, aplikasi membuat tabel dan mengisi konten awal sendiri.
+5. Buka `https://…onrender.com/admin`, login, isi konten asli.
+
+Setiap `git push` ke `main` memicu deploy ulang otomatis. Paket gratis Render tidur setelah ~15 menit sepi; kunjungan pertama sesudahnya butuh ~30–60 detik.
+
