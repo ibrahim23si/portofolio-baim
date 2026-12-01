@@ -1,0 +1,21 @@
+# Postgres untuk development lokal: `docker compose up -d`.
+# Port host 5433 (bukan 5432) supaya tidak bentrok dengan Postgres lain di laptop.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: portofolio
+      POSTGRES_USER: portofolio
+      POSTGRES_PASSWORD: portofolio
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portofolio -d portofolio"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

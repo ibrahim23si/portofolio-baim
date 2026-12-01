@@ -158,43 +158,211 @@ Lihat `tasks/plan.md` untuk keputusan dan risiko. Belum ada test, jadi verifikas
 
 ---
 
-## Fase 3: Konten & Rilis
+## Fase 3: Panel Admin
 
-## Task 8: Isi konten asli *(butuh input Baim)*
+Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan untuk Testcontainers). Setiap task di fase ini menambah test untuk perilakunya.
 
-**Deskripsi:** Ganti semua `TODO` di `Data/Profile.cs`. Taruh `wwwroot/cv.pdf`, gambar proyek di `wwwroot/projects/`, dan `wwwroot/favicon.ico`.
+## Task 10: Database Postgres + seed ✅
+
+**Deskripsi:** Tambah EF Core + Npgsql. Entitas: `SiteProfile` (satu baris), `SocialLink`, `SkillGroup` (item sebagai `text[]`), `Project` (slug unik, tag dan detail sebagai `text[]`, urutan, gambar opsional), `Experience` (poin sebagai `text[]`), `StoredFile` (`bytea`). Migrasi awal, `Migrate()` + seed dari isi `Profile.cs` saat startup jika kosong. `docker-compose.yml` untuk Postgres lokal, connection string di `appsettings.Development.json`. Buat proyek test `tests/Portofolio.Tests` (xUnit + Testcontainers + `WebApplicationFactory`). Halaman publik belum diubah.
 
 **Kriteria penerimaan:**
-- [ ] `grep -n TODO Data/Profile.cs` kosong (kecuali `SiteUrl` jika domain belum ada)
-- [ ] "Unduh CV" membuka PDF yang benar
-- [ ] Gambar proyek ≤ ~300 KB
+- [x] `dotnet ef migrations` menghasilkan migrasi awal; aplikasi membuat tabel sendiri di database kosong
+- [x] Database kosong terisi data yang sama dengan `Profile.cs` sekarang; menjalankan ulang tidak menggandakan data
+- [x] Slug proyek unik di level database
 
 **Verifikasi:**
+- [ ] Test: `dotnet test` (seed sekali, idempotent, unique slug ditolak)
 - [ ] Build: `dotnet build`
-- [ ] Manual: klik setiap link sosial dan link proyek
+- [ ] Manual: `docker compose up -d` lalu `dotnet run`, cek tabel dengan `psql`
 
-**Dependensi:** Task 3, Task 4 · **File:** `Data/Profile.cs`, `wwwroot/*` · **Ukuran:** S
+**Dependensi:** Task 7 · **File:** `Portofolio.csproj`, `Data/*.cs`, `Migrations/*`, `Program.cs`, `docker-compose.yml`, `appsettings.Development.json`, `tests/Portofolio.Tests/*` · **Ukuran:** M
 
 ---
 
-## Task 9: Dockerfile + deploy *(butuh akun hosting Baim)*
+## Task 11: Halaman publik membaca dari database
 
-**Deskripsi:** Dockerfile multi-stage: tahap Node (`npm ci` + `css:build`), tahap SDK (`dotnet publish -c Release`), tahap runtime `mcr.microsoft.com/dotnet/aspnet:10.0`. Push ke GitHub, deploy ke hosting pilihan, lalu isi `Profile.SiteUrl` dengan domain produksi.
+**Deskripsi:** Ganti `SiteContent` statis dengan layanan baca (`IContentReader`) yang di-inject ke partial, halaman detail, sitemap, dan layout. `SiteUrl` pindah ke konfigurasi `Site:Url`. Isi `Profile.cs` dipindah ke `Data/SeedData.cs`, lalu `Profile.cs` dihapus.
+
+**Kriteria penerimaan:**
+- [ ] HTML beranda, halaman detail, sitemap, dan robots identik dengan sebelum perubahan (kecuali hash aset)
+- [ ] Mengubah satu baris di database langsung terlihat di beranda tanpa restart
+- [ ] Tidak ada lagi konten yang ditulis di kode C#/Razor selain label UI
+
+**Verifikasi:**
+- [ ] Test: beranda menampilkan data seed; `/projects/{slug}` dari database; slug tak dikenal → 404
+- [ ] Build: `dotnet build`
+- [ ] Manual: diff HTML sebelum/sesudah; ubah email lewat `psql`, muat ulang beranda
+
+**Dependensi:** Task 10 · **File:** `Data/*`, `Pages/Shared/Sections/*`, `Pages/Projects/Detail.cshtml(.cs)`, `Pages/Shared/_Layout.cshtml`, `Seo/SeoEndpoints.cs`, `appsettings.json` · **Ukuran:** M
+
+---
+
+## Task 11b: Figur laci mengikuti proyek
+
+**Deskripsi:** Jumlah kartu di laci = jumlah proyek di database (paling sedikit 1, paling banyak 12 agar tetap terbaca di 240px); kamera menyesuaikan skala supaya laci selalu muat. Caption di bawah figur menampilkan judul proyek yang disentuh, dan klik/tap kartu membuka `/projects/{slug}`. Kartu depan = proyek pertama di urutan admin. Tanpa data (mis. di bench Hairline), figur tetap 7 kartu, jadi `look.mjs` tetap bisa memeriksanya.
+
+**Kriteria penerimaan:**
+- [ ] 1, 3, 7, dan 12 proyek menghasilkan 1, 3, 7, dan 12 kartu, semuanya di dalam frame
+- [ ] Hover menampilkan judul proyek yang benar; klik membuka halaman detailnya
+- [ ] `look.mjs` lolos untuk figur (validator, frame, read-out, console)
+
+**Verifikasi:**
+- [ ] Test: beranda mengirim jumlah dan daftar proyek ke figur
+- [ ] Build: `dotnet build`
+- [ ] Manual: `look.mjs` + Chromium dengan 1/3/7/12 proyek
+
+**Dependensi:** Task 11 · **File:** `wwwroot/hairline/laci.js`, `wwwroot/js/hero-figure.js`, `_Hero.cshtml`, test · **Ukuran:** M
+
+---
+
+## Checkpoint A: Data dari database
+- [ ] `dotnet build` dan `dotnet test` lolos
+- [ ] Situs tampil identik dengan versi statis
+- [ ] Review bersama Baim sebelum lanjut
+
+---
+
+## Task 12: Login admin
+
+**Deskripsi:** Cookie authentication dengan satu akun dari konfigurasi (`Admin:Username`, `Admin:PasswordHash`). Perintah `dotnet run -- hash-password` untuk membuat hash. Halaman `/admin/login`, `/admin` (dasbor kosong), dan logout. `AuthorizeFolder("/Admin")`, rate limit pada POST login, kunci Data Protection disimpan di database, `_AdminLayout` dengan `noindex`.
+
+**Kriteria penerimaan:**
+- [ ] Pengunjung tanpa login yang membuka `/admin/*` dialihkan ke `/admin/login`
+- [ ] Password salah ditolak dengan pesan umum; setelah 5 percobaan per menit dari IP yang sama, login diblokir sementara (429)
+- [ ] Login tetap berlaku setelah aplikasi restart
+
+**Verifikasi:**
+- [ ] Test: anonim → redirect; password salah → gagal; password benar → dasbor; logout → kembali anonim; rate limit
+- [ ] Build: `dotnet build`
+- [ ] Manual: login, restart `dotnet run`, muat ulang `/admin` (masih masuk)
+
+**Dependensi:** Task 10 · **File:** `Program.cs`, `Auth/*`, `Pages/Admin/Login.cshtml(.cs)`, `Pages/Admin/Index.cshtml`, `Pages/Admin/_AdminLayout.cshtml`, test · **Ukuran:** M
+
+---
+
+## Task 13: Penyimpanan dan penyajian file
+
+**Deskripsi:** Layanan `FileStore` untuk menyimpan upload ke `StoredFile` dengan validasi (ekstensi, ukuran, signature byte: JPG/PNG/WebP ≤ 2 MB, PDF ≤ 5 MB). Endpoint `GET /files/{id}/{nama}` dengan `Content-Type` dari whitelist, `Cache-Control: public, max-age=31536000, immutable`, `ETag`, dan `nosniff`.
+
+**Kriteria penerimaan:**
+- [ ] File valid tersimpan dan bisa diunduh dengan tipe yang benar
+- [ ] File terlalu besar, ekstensi salah, atau isi tidak cocok dengan ekstensinya (mis. HTML berganti nama `.png`) ditolak dengan pesan berbahasa Indonesia
+- [ ] Id tak dikenal → 404
+
+**Verifikasi:**
+- [ ] Test: tiap kasus validasi; header cache dan nosniff
+- [ ] Build: `dotnet build`
+
+**Dependensi:** Task 10 · **File:** `Files/FileStore.cs`, `Files/FileEndpoints.cs`, `Program.cs`, test · **Ukuran:** S
+
+---
+
+## Task 14: Admin profil, link sosial, CV, gambar OG
+
+**Deskripsi:** Halaman `/admin/profil`: ubah nama, panggilan, role, lokasi, tagline, paragraf "Tentang", email; kelola link sosial (tambah, ubah, hapus, urutkan); upload/ganti/hapus CV dan gambar OG. Validasi server-side, pesan error di samping field, notifikasi "Tersimpan". Tombol "Unduh CV" dan meta OG memakai file dari database jika ada.
+
+**Kriteria penerimaan:**
+- [ ] Mengubah email lewat admin langsung tampil di section Kontak
+- [ ] Input tidak valid (email salah, URL bukan http/https, field wajib kosong) ditolak tanpa kehilangan isian lain
+- [ ] CV yang diupload terbuka dari tombol "Unduh CV"; tanpa CV tombolnya disembunyikan
+
+**Verifikasi:**
+- [ ] Test: simpan profil valid/tidak valid; CRUD link sosial; upload CV → tombol mengarah ke `/files/...`
+- [ ] Build: `dotnet build`
+- [ ] Manual: alur lengkap di browser, desktop dan mobile
+
+**Dependensi:** Task 11, 12, 13 · **File:** `Pages/Admin/Profil*.cshtml(.cs)`, `Data/*`, `_Hero.cshtml`, `_Contact.cshtml`, `_Layout.cshtml`, test · **Ukuran:** M
+
+---
+
+## Checkpoint B: Admin pertama berfungsi
+- [ ] `dotnet build` dan `dotnet test` lolos
+- [ ] Login → ubah email → langsung terlihat di beranda
+- [ ] Review bersama Baim sebelum lanjut
+
+---
+
+## Task 15: Admin proyek
+
+**Deskripsi:** `/admin/proyek`: daftar (dengan urutan naik/turun), tambah, ubah, hapus (halaman konfirmasi). Field: judul, slug (otomatis dari judul, bisa diubah; huruf kecil, angka, tanda hubung; unik), ringkasan, detail (satu paragraf per baris kosong), tag (dipisah koma), link demo/repo (http/https), gambar (upload/ganti/hapus).
+
+**Kriteria penerimaan:**
+- [ ] Proyek baru langsung muncul di beranda, di `/projects/{slug}`, dan di sitemap
+- [ ] Slug duplikat atau tidak valid ditolak dengan pesan yang jelas
+- [ ] Menghapus proyek juga menghapus gambarnya; urutan di beranda mengikuti urutan di admin
+
+**Verifikasi:**
+- [ ] Test: tambah/ubah/hapus/urutkan; validasi slug; gambar ikut terhapus
+- [ ] Build: `dotnet build`
+- [ ] Manual: tambah proyek bergambar di browser, cek kartu dan halaman detail
+
+**Dependensi:** Checkpoint B · **File:** `Pages/Admin/Proyek/*`, `Data/*`, test · **Ukuran:** M
+
+---
+
+## Task 16: Admin pengalaman dan skill
+
+**Deskripsi:** `/admin/pengalaman` (periode, jabatan, organisasi, poin capaian satu per baris) dan `/admin/skill` (nama grup, item dipisah koma), masing-masing dengan tambah/ubah/hapus/urutkan. Dasbor `/admin` menautkan semua halaman admin dan "Lihat situs".
+
+**Kriteria penerimaan:**
+- [ ] Perubahan pengalaman dan skill langsung tampil di beranda dengan urutan yang benar
+- [ ] Field wajib kosong ditolak tanpa kehilangan isian lain
+- [ ] Hapus selalu lewat halaman konfirmasi
+
+**Verifikasi:**
+- [ ] Test: CRUD + urutan untuk keduanya
+- [ ] Build: `dotnet build`
+- [ ] Manual: alur lengkap di browser
+
+**Dependensi:** Checkpoint B · **File:** `Pages/Admin/Pengalaman/*`, `Pages/Admin/Skill/*`, `Pages/Admin/Index.cshtml`, test · **Ukuran:** M
+
+---
+
+## Checkpoint C: Semua konten bisa dikelola lewat web
+- [ ] `dotnet build` dan `dotnet test` lolos
+- [ ] Tidak ada konten yang perlu diubah lewat kode
+- [ ] Review bersama Baim sebelum lanjut
+
+---
+
+## Fase 4: Rilis
+
+## Task 9: Deploy ke Render + Neon *(butuh akun Baim)*
+
+**Deskripsi:** Docker dan repo GitHub sudah siap. Buat project Neon (region Singapore), tambahkan variabel lingkungan di Render (`ConnectionStrings__Default`, `Admin__Username`, `Admin__PasswordHash`, `Site__Url`; dideklarasikan di `render.yaml` dengan `sync: false`), deploy lewat Blueprint, lalu cek produksi.
 
 **Kriteria penerimaan:**
 - [x] `docker build` + `docker run` menampilkan situs secara lokal (diuji dengan PORT=10000 seperti Render, dan tanpa PORT di 8080)
-- [ ] Situs live; `/sitemap.xml` produksi memakai domain produksi
+- [x] Repo GitHub `ibrahim23si/portofolio-baim` (public) berisi semua commit
+- [ ] Situs live; migrasi dan seed berjalan di Neon; `/sitemap.xml` memakai domain produksi
+- [ ] Login admin berfungsi di produksi dan tetap berlaku setelah redeploy
 - [ ] Pratinjau link (mis. WhatsApp) menampilkan gambar OG
 
 **Verifikasi:**
-- [ ] Build: log build hosting hijau
-- [ ] Manual: buka situs di HP, cek figur Hero, menu mobile, halaman detail
+- [ ] Build: log build dan deploy Render hijau
+- [ ] Manual: buka situs di HP; login admin; ubah satu teks dan lihat hasilnya
 
-**Dependensi:** Task 7, Task 8 · **File:** `Dockerfile`, `.dockerignore`, `Data/Profile.cs` · **Ukuran:** S
+**Dependensi:** Checkpoint C · **File:** `render.yaml`, `README.md` · **Ukuran:** S
+
+---
+
+## Task 8: Isi konten asli lewat panel admin *(dilakukan Baim, dibantu)*
+
+**Deskripsi:** Isi email, link sosial, deskripsi proyek, pengalaman, CV, dan gambar proyek lewat `/admin` di situs produksi. Tidak ada perubahan kode.
+
+**Kriteria penerimaan:**
+- [ ] Tidak ada teks `TODO` yang tampil di situs
+- [ ] "Unduh CV" membuka PDF yang benar
+- [ ] Setiap proyek punya gambar
+
+**Verifikasi:**
+- [ ] Manual: klik setiap link sosial dan link proyek di situs produksi
+
+**Dependensi:** Task 9 · **File:** tidak ada (data di Neon) · **Ukuran:** S
 
 ---
 
 ## Checkpoint: Selesai
 - [ ] Semua kriteria penerimaan terpenuhi
-- [ ] Tidak ada `TODO` tersisa di `Profile.cs`
-- [ ] Situs live dan bisa dibagikan
+- [ ] Situs live, konten asli, bisa diperbarui lewat web

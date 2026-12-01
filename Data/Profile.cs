@@ -1,5 +1,5 @@
 // Semua konten portofolio ada di sini. Ubah file ini, bukan halamannya.
-namespace Portofolio.Data;
+namespace Portofolio.Data.Static; // sementara: dihapus di Task 11 (konten pindah ke database)
 
 public sealed record SocialLink(string Label, string Href);
 

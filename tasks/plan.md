@@ -1,61 +1,68 @@
-# Rencana Implementasi: Roadmap Portofolio Baim
+# Rencana Implementasi: Portofolio Baim
 
 ## Ringkasan
-Situs sudah dipindah dari Next.js ke **ASP.NET Core 10 (Razor Pages, C#)** dengan Tailwind v4 lewat CLI. Hero sekarang memuat figur Hairline "laci": laci katalog berisi tujuh kartu proyek, dan kartu di bawah kursor terangkat. Sisa roadmap: gambar proyek, halaman detail, menu mobile, animasi masuk, SEO, konten asli, deploy. Belum ada test, jadi verifikasi = `dotnet build` + cek manual di `dotnet watch`.
+Situs sudah berjalan di **ASP.NET Core 10 (Razor Pages, C#)** + Tailwind v4. Sudah ada figur Hairline "laci" di Hero, halaman detail proyek, menu mobile, animasi scroll, dan SEO (Task 0–7). Repo ada di GitHub (`ibrahim23si/portofolio-baim`, public) dan siap dideploy ke Render lewat Docker.
+
+**Perubahan arah (1 Des 2026):** konten tidak lagi diubah lewat kode. Ditambahkan **panel admin** di `/admin` (satu akun, login dengan password) untuk mengelola profil, link sosial, skill, proyek, pengalaman, CV, dan gambar. Data pindah dari `Data/Profile.cs` ke **PostgreSQL di Neon**, dan file upload disimpan di database yang sama.
 
 ## Keputusan Arsitektur
-- **Razor Pages, bukan MVC atau Blazor.** Situs ini halaman statis yang dirender di server; Razor Pages paling dekat dengan model Next.js sebelumnya (satu file per halaman, partial per section) tanpa runtime client.
-- **Konten tetap satu file.** `Data/Profile.cs` berisi `record` yang immutable dan static. Mengubah konten = mengubah satu file, persis seperti `profile.ts`.
-- **Tailwind lewat CLI npm, dijalankan oleh MSBuild.** `dotnet build` memanggil `npm run css:build` (jika `node_modules` ada). Node hanya dipakai saat build, tidak saat aplikasi berjalan. `site.css` tidak di-commit.
-- **Figur Hairline memakai kernel apa adanya.** `kernel.js` disalin tanpa perubahan; `hero-figure.js` adalah host kecil pengganti bench (tanpa slider/play). Tema gelap dipaksa dengan `data-hairline-theme="dark"`, dan warna diselaraskan lewat variabel `--hairline-*` di `Styles/app.css`.
-- **Konten diisi belakangan.** Semua UI punya fallback placeholder, jadi kode tidak terblokir oleh data dari Baim.
-- **Tanpa Vercel.** Vercel tidak menjalankan ASP.NET Core. Target deploy diganti ke container (Dockerfile) di Render/Railway/Fly.io atau Azure App Service. Lihat Pertanyaan Terbuka.
-- **Kode Next.js diarsipkan di `legacy-nextjs/`, tidak dihapus**, karena folder ini belum jadi repo git.
+- **Razor Pages, dirender di server.** Halaman publik dan admin sama-sama Razor Pages. Admin ada di folder `Pages/Admin` yang dikunci dengan `AuthorizeFolder`. Tanpa SPA dan tanpa API publik.
+- **PostgreSQL di Neon (gratis, permanen), lewat EF Core + Npgsql.** Disk Render gratis terhapus setiap deploy/restart, jadi semua data (termasuk file) harus disimpan di luar container. Neon dipilih karena tidak kedaluwarsa (Render Postgres gratis habis setelah 30 hari). Region Neon disamakan dengan Render (Singapore) supaya query cepat.
+- **Postgres juga dipakai saat development dan test.** Lokal lewat `docker compose` (Postgres 17), test lewat Testcontainers. Tidak memakai SQLite, supaya perilaku `text[]`, `bytea`, dan unique index sama dengan produksi.
+- **Migrasi dan seed otomatis saat startup.** Aplikasi menjalankan `Database.Migrate()`, lalu mengisi data awal dari isi `Profile.cs` sekarang jika tabel masih kosong. Setelah itu `Profile.cs` dihapus, dan konten awal disimpan di `Data/SeedData.cs`.
+- **Satu akun admin, tanpa ASP.NET Identity.** Username dan hash password (PBKDF2 dari `PasswordHasher`) dibaca dari konfigurasi, yaitu `Admin__Username` dan `Admin__PasswordHash` di Render. Hash dibuat dengan `dotnet run -- hash-password`. Login memakai cookie, dibatasi rate limiter per IP, dan form dilindungi antiforgery bawaan Razor Pages.
+- **Kunci Data Protection disimpan di database.** Tanpa ini, setiap restart Render membuat cookie login dan token form jadi tidak valid.
+- **File disimpan di database (`bytea`) dan disajikan di `/files/{id}/{nama}`.** Setiap kali file diganti, id-nya berubah, sehingga file bisa di-cache `immutable`. Batas ukuran: gambar ≤ 2 MB (JPG/PNG/WebP), CV ≤ 5 MB (PDF), dicek dari ekstensi dan signature byte.
+- **`SiteUrl` jadi konfigurasi (`Site__Url`), bukan konten.** URL situs adalah properti deployment. Nilainya dipakai untuk canonical, OG, dan sitemap.
+- **Gambar OG bisa diupload lewat admin**, dengan fallback ke `wwwroot/og.png`. Membuat gambar OG secara dinamis di server butuh library gambar, terlalu berat untuk sekarang.
+- **Tailwind lewat CLI npm, dijalankan oleh MSBuild.** Node hanya dipakai saat build, tidak saat aplikasi berjalan. Kelas di `Pages/Admin` ikut terpindai karena masih di dalam `Pages/`.
+- **Figur Hairline memakai kernel apa adanya.** `kernel.js` tidak diubah; `hero-figure.js` adalah host kecil pengganti bench.
+- **Deploy ke Render (Docker, `render.yaml`).** Vercel tidak bisa menjalankan ASP.NET Core.
+- **Konten diisi lewat admin setelah situs live.** Task 8 berubah dari "edit file" menjadi "isi lewat web".
 
 ## Daftar Task
 Detail lengkap ada di `tasks/todo.md`.
 
-### Fase 0: Fondasi
+### Fase 0–2: Situs statis ✅
 - [x] Task 0: Migrasi ke ASP.NET Core + figur Hairline di Hero
 - [x] Task 1: `git init` + commit awal
 - [x] Task 2: Model data proyek (`Slug`, `Details`, `SiteUrl`)
-
-### Checkpoint: Fondasi
-- [ ] `dotnet build` lolos, halaman utama tampil sama
-
-### Fase 1: Fitur Inti
 - [x] Task 3: Gambar proyek di kartu
 - [x] Task 4: Halaman detail proyek `/projects/{slug}`
 - [x] Task 5: Menu mobile (hamburger)
-
-### Checkpoint: Fitur Inti
-- [ ] Alur kartu → detail → kembali berjalan di desktop & mobile
-
-### Fase 2: Polish
 - [x] Task 6: Animasi masuk saat scroll
 - [x] Task 7: SEO (meta OG, gambar OG, `sitemap.xml`, `robots.txt`)
 
-### Checkpoint: Polish
-- [ ] Build lolos, `/sitemap.xml` dan `/robots.txt` merespons
+### Fase 3: Panel Admin
+- [x] Task 10: Database Postgres + seed (tampilan tidak berubah)
+- [ ] Task 11: Halaman publik membaca dari database
+- [ ] Task 11b: Figur laci mengikuti jumlah proyek (judul di caption, klik membuka detail)
+- [ ] Checkpoint A: situs tampil identik, tapi datanya dari database
+- [ ] Task 12: Login admin
+- [ ] Task 13: Penyimpanan dan penyajian file
+- [ ] Task 14: Admin profil, link sosial, CV, gambar OG
+- [ ] Checkpoint B: login → ubah email → langsung terlihat di beranda
+- [ ] Task 15: Admin proyek (tambah/ubah/hapus/urutkan + gambar)
+- [ ] Task 16: Admin pengalaman dan skill
+- [ ] Checkpoint C: semua konten bisa dikelola lewat web
 
-### Fase 3: Konten & Rilis
-- [ ] Task 8: Isi konten asli + `cv.pdf` + gambar proyek *(butuh input Baim)*
-- [ ] Task 9: Dockerfile + deploy *(butuh akun hosting Baim)*
-
-### Checkpoint: Selesai
-- [ ] Tidak ada `TODO` tersisa di `Profile.cs`, situs live
+### Fase 4: Rilis
+- [ ] Task 9: Deploy ke Render + Neon (Docker sudah siap; tinggal database dan variabel lingkungan)
+- [ ] Task 8: Isi konten asli lewat panel admin *(dilakukan Baim, dibantu)*
+- [ ] Checkpoint: situs live, konten asli, bisa diperbarui lewat web
 
 ## Risiko dan Mitigasi
 | Risiko | Dampak | Mitigasi |
 |--------|--------|----------|
-| Kelas Tailwind baru tidak muncul karena file di luar `@source` | Sedang | Tulis kelas hanya di `Pages/` atau `TagHelpers/`; tambah `@source` jika ada folder baru. |
-| `site.css` belum ada saat build tanpa `node_modules` (mis. di CI) | Sedang | Dockerfile menjalankan `npm ci` sebelum `dotnet publish`. |
-| Figur Hairline terbaca sebagai hiasan oleh pembaca layar | Rendah | Stage punya `role="img"` + `aria-label`; read-out disembunyikan dari pembaca layar. |
-| Kartu di figur (7) tidak sama dengan jumlah proyek (3) | Rendah | Figur bersifat ilustratif; bisa disamakan nanti dengan mengubah `N` di `laci.js` lalu menjalankan `look.mjs`. |
-| `siteUrl` belum diketahui sebelum deploy | Sedang | Placeholder di `Profile.cs`, diperbarui di Task 9. |
+| Password admin bocor atau ditebak | Tinggi | Hanya hash yang disimpan, di konfigurasi Render, bukan di repo; rate limit login; cookie `HttpOnly` + `Secure` + `SameSite=Lax`; halaman admin `noindex`. |
+| Upload file berbahaya (mis. HTML/SVG berisi script) | Tinggi | Hanya JPG/PNG/WebP/PDF, dicek dari signature byte; `Content-Type` dari whitelist; header `X-Content-Type-Options: nosniff`. SVG tidak diterima. |
+| Neon "tidur" saat tidak dipakai, request pertama lambat | Sedang | Wajar di paket gratis (bangun ~1 detik). Render gratis juga tidur, jadi keduanya bangun bersamaan. |
+| Lupa password admin | Sedang | Buat hash baru dengan `dotnet run -- hash-password`, ganti `Admin__PasswordHash` di Render, lalu redeploy. Langkahnya dicatat di README. |
+| Migrasi gagal saat startup di produksi | Sedang | Migrasi diuji dulu di Testcontainers dan Docker lokal sebelum push. Error muncul di log Render. Migrasi hanya menambah, tidak menghapus. |
+| Data hilang karena salah hapus | Sedang | Hapus selalu lewat halaman konfirmasi. Neon menyimpan riwayat (point-in-time restore 24 jam di paket gratis). |
+| Query per request membuat halaman lambat | Rendah | Datanya kecil (puluhan baris). Kalau perlu, ditambah cache di memori yang dibersihkan setiap admin menyimpan. |
+| Test butuh Docker berjalan | Rendah | Testcontainers menyalakan container otomatis; kebutuhan ini dicatat di CLAUDE.md. |
 
-## Pertanyaan Terbuka
-- Hosting: Render (gratis, Docker) atau Azure App Service (gratis untuk mahasiswa lewat Azure for Students)?
-- Domain: subdomain bawaan hosting, atau domain sendiri?
-- Slug proyek: `koperasi-merah-putih`, `aplikasi-kotlin`, `dashboard-bi`?
-- Haruskah kartu di figur bisa diklik untuk membuka halaman detail proyek (setelah Task 4)?
+## Keputusan dari Baim (1 Des 2026)
+- Figur laci mengikuti jumlah proyek (Task 11b), "dibuat sebagus mungkin": judul proyek di caption, klik kartu membuka detail.
+- `contoh.svg` tidak di-seed; kartu tanpa gambar sampai Baim upload lewat admin.

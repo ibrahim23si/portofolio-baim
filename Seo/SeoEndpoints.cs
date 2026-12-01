@@ -1,6 +1,6 @@
 using System.Text;
 using System.Xml.Linq;
-using Portofolio.Data;
+using Portofolio.Data.Static;
 
 namespace Portofolio.Seo;
 

@@ -4,12 +4,17 @@ Website portofolio pribadi dengan ASP.NET Core (Razor Pages, C#) + Tailwind CSS,
 
 ## Menjalankan
 
-Butuh .NET SDK 10 dan Node.js (Node hanya untuk Tailwind).
+Butuh .NET SDK 10, Node.js (hanya untuk Tailwind), dan Docker (untuk PostgreSQL lokal dan test).
 
 ```bash
 npm install
+docker compose up -d     # PostgreSQL lokal di port 5433
 dotnet watch
 ```
+
+Saat pertama dijalankan, aplikasi membuat tabel dan mengisi konten awal sendiri.
+
+Test: `dotnet test tests/Portofolio.Tests`
 
 Buka http://localhost:3000. Saat mengubah class Tailwind, jalankan juga `npm run css:watch`.
 

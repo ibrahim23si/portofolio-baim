@@ -1,0 +1,77 @@
+// Entitas database untuk konten portofolio. Dikelola lewat panel admin (/admin).
+namespace Portofolio.Data;
+
+/// <summary>Profil pemilik situs. Selalu tepat satu baris (Id = 1).</summary>
+public class SiteProfile
+{
+    public const int SingletonId = 1;
+
+    public int Id { get; set; } = SingletonId;
+    public string Name { get; set; } = "";
+    public string Nickname { get; set; } = "";
+    public string Role { get; set; } = "";
+    public string Location { get; set; } = "";
+    public string Tagline { get; set; } = "";
+    /// <summary>Paragraf section "Tentang Saya", berurutan.</summary>
+    public List<string> About { get; set; } = [];
+    public string Email { get; set; } = "";
+    public Guid? CvFileId { get; set; }
+    public Guid? OgImageFileId { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public class SocialLink
+{
+    public int Id { get; set; }
+    public string Label { get; set; } = "";
+    public string Href { get; set; } = "";
+    public int SortOrder { get; set; }
+}
+
+public class SkillGroup
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public List<string> Items { get; set; } = [];
+    public int SortOrder { get; set; }
+}
+
+public class Project
+{
+    public int Id { get; set; }
+    /// <summary>Bagian URL /projects/{Slug}: huruf kecil, angka, tanda hubung. Unik.</summary>
+    public string Slug { get; set; } = "";
+    public string Title { get; set; } = "";
+    /// <summary>Ringkasan 1–2 kalimat untuk kartu dan meta description.</summary>
+    public string Description { get; set; } = "";
+    public List<string> Tags { get; set; } = [];
+    /// <summary>Paragraf halaman detail; kosong → pakai Description.</summary>
+    public List<string> Details { get; set; } = [];
+    public string? DemoUrl { get; set; }
+    public string? RepoUrl { get; set; }
+    public Guid? ImageFileId { get; set; }
+    public int SortOrder { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public class Experience
+{
+    public int Id { get; set; }
+    public string Period { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Org { get; set; } = "";
+    public List<string> Points { get; set; } = [];
+    public int SortOrder { get; set; }
+}
+
+/// <summary>File yang diupload lewat admin (gambar proyek, CV, gambar OG), disimpan sebagai bytea.</summary>
+public class StoredFile
+{
+    public Guid Id { get; set; }
+    public string FileName { get; set; } = "";
+    public string ContentType { get; set; } = "";
+    public byte[] Content { get; set; } = [];
+    public long Length { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}

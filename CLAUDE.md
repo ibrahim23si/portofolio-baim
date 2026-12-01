@@ -5,10 +5,13 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 ## Stack
 - ASP.NET Core 10 (Razor Pages) + C# (nullable aktif, warning = error)
 - Tailwind CSS v4 lewat CLI: `Styles/app.css` → `wwwroot/css/site.css` (token warna di blok `@theme`)
+- PostgreSQL lewat EF Core + Npgsql (lokal: `docker compose`, produksi: Neon); test: xUnit + Testcontainers
 - Figur Hairline "laci" di Hero (`wwwroot/hairline/`)
 
 ## Struktur
-- `Data/Profile.cs` — **satu-satunya sumber konten** (profil, skill, proyek, pengalaman). Tambah/ubah konten di sini, jangan hard-code teks di halaman. Diakses lewat `SiteContent` (jangan dinamai `Content`: bentrok dengan method `PageModel.Content()` di Razor Pages).
+- `Data/Entities.cs`, `Data/PortfolioDb.cs` — model database (tabel `site_profile`, `social_links`, `skill_groups`, `projects`, `experiences`, `files`). Migrasi di `Data/Migrations/`, dijalankan otomatis saat startup oleh `Data/Seeder.cs` (seed hanya jika database kosong).
+- `Data/ConnectionString.cs` — menerima format Npgsql maupun URI Neon (`postgresql://...`).
+- `Data/Profile.cs` (namespace `Portofolio.Data.Static`, **sementara**: dipakai halaman publik dan seed sampai Task 11) — sumber konten lama (profil, skill, proyek, pengalaman). Tambah/ubah konten di sini, jangan hard-code teks di halaman. Diakses lewat `SiteContent` (jangan dinamai `Content`: bentrok dengan method `PageModel.Content()` di Razor Pages).
 - `Pages/Shared/Sections/` — satu partial per section; `<portfolio-section>` (`TagHelpers/SectionTagHelper.cs`) adalah wrapper bersama.
 - `Pages/Index.cshtml` — urutan section.
 - `wwwroot/` — gambar proyek, `cv.pdf`, favicon, JS kecil.
@@ -20,8 +23,11 @@ Website portofolio pribadi Ibrahim (Baim), mahasiswa Sistem Informasi PCR.
 ## Perintah
 - Sekali: `npm install` (hanya untuk Tailwind)
 - `dotnet watch` → http://localhost:3000 (jalankan `npm run css:watch` di terminal lain saat mengubah class)
-- `dotnet build` — wajib lolos sebelum commit (otomatis menjalankan `npm run css:build`)
-- Deploy: Render (Docker, `render.yaml`). Uji image lokal: `docker build -t portofolio-baim . && docker run -e PORT=10000 -p 10000:10000 portofolio-baim`
+- Sekali per sesi: `docker compose up -d` (Postgres lokal di port 5433; dibutuhkan `dotnet run`)
+- `dotnet build` dan `dotnet test tests/Portofolio.Tests` — wajib lolos sebelum commit (test butuh Docker berjalan)
+- Migrasi baru setelah mengubah entitas: `dotnet ef migrations add <Nama> --output-dir Data/Migrations` (tool lokal di `dotnet-tools.json`; `dotnet tool restore` sekali)
+- Jangan buat file `.sln` di root: root sudah punya `Portofolio.csproj`, dan `dotnet build` akan menolak dua file proyek.
+- Deploy: Render (Docker, `render.yaml`). Uji image lokal: `docker build -t portofolio-baim . && docker run -e PORT=10000 -p 10000:10000 -e "ConnectionStrings__Default=postgresql://portofolio:portofolio@host.docker.internal:5433/portofolio?sslmode=disable" portofolio-baim`
 - Gambar OG (`wwwroot/og.png`) dibuat dari situs yang berjalan: `node tools/og-image.mjs`. Jalankan ulang setiap kali profil berubah.
 - Ubah figur: edit `wwwroot/hairline/laci.js`, lalu dari folder `hairline/` jalankan
   `node ~/.claude/skills/hairline-create/look.mjs ../wwwroot/hairline/laci.js --answer 38,37,49 --edge 0,56,48 --edge 76,0,50`

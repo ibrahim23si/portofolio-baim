@@ -13,3 +13,6 @@ tools
 Dockerfile
 .dockerignore
 render.yaml
+tests
+docker-compose.yml
+dotnet-tools.json
