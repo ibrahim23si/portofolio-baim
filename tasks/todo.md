@@ -241,14 +241,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 13: Penyimpanan dan penyajian file
+## Task 13: Penyimpanan dan penyajian file ✅
 
 **Deskripsi:** Layanan `FileStore` untuk menyimpan upload ke `StoredFile` dengan validasi (ekstensi, ukuran, signature byte: JPG/PNG/WebP ≤ 2 MB, PDF ≤ 5 MB). Endpoint `GET /files/{id}/{nama}` dengan `Content-Type` dari whitelist, `Cache-Control: public, max-age=31536000, immutable`, `ETag`, dan `nosniff`.
 
 **Kriteria penerimaan:**
-- [ ] File valid tersimpan dan bisa diunduh dengan tipe yang benar
-- [ ] File terlalu besar, ekstensi salah, atau isi tidak cocok dengan ekstensinya (mis. HTML berganti nama `.png`) ditolak dengan pesan berbahasa Indonesia
-- [ ] Id tak dikenal → 404
+- [x] File valid tersimpan dan bisa diunduh dengan tipe yang benar
+- [x] File terlalu besar, ekstensi salah, atau isi tidak cocok dengan ekstensinya (mis. HTML berganti nama `.png`) ditolak dengan pesan berbahasa Indonesia
+- [x] Id tak dikenal → 404
 
 **Verifikasi:**
 - [ ] Test: tiap kasus validasi; header cache dan nosniff
@@ -260,7 +260,7 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ## Task 14: Admin profil, link sosial, CV, gambar OG
 
-**Deskripsi:** Halaman `/admin/profil`: ubah nama, panggilan, role, lokasi, tagline, paragraf "Tentang", email; kelola link sosial (tambah, ubah, hapus, urutkan); upload/ganti/hapus CV dan gambar OG. Validasi server-side, pesan error di samping field, notifikasi "Tersimpan". Tombol "Unduh CV" dan meta OG memakai file dari database jika ada.
+**Deskripsi:** Halaman `/admin/profil`: ubah nama, panggilan, role, lokasi, tagline, paragraf "Tentang", email; kelola link sosial (tambah, ubah, hapus, urutkan); upload/ganti/hapus CV dan gambar OG. Validasi server-side, pesan error di samping field, notifikasi "Tersimpan". Tombol "Unduh CV" dan meta OG memakai file dari database jika ada. Verifikasi juga batas ukuran request (~6 MB) lewat form upload yang sudah login: belum bisa diuji di Task 13 karena tanpa token antiforgery request sudah ditolak lebih dulu.
 
 **Kriteria penerimaan:**
 - [ ] Mengubah email lewat admin langsung tampil di section Kontak

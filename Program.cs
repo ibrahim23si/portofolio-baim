@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Portofolio.Auth;
+using Microsoft.AspNetCore.Http.Features;
 using Portofolio.Data;
+using Portofolio.Files;
 using Portofolio.Seo;
 using Portofolio.Services;
 
@@ -23,6 +25,11 @@ builder.Services.AddDbContext<PortfolioDb>((sp, o) =>
 builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site"));
 builder.Services.AddSingleton<SiteUrls>();
 builder.Services.AddScoped<ContentReader>();
+builder.Services.AddScoped<FileStore>();
+builder.Services.AddSingleton(TimeProvider.System);
+// Upload terbesar adalah CV 5 MB; tolak body yang jauh lebih besar sebelum dibaca.
+builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = FileStore.MaxRequestBytes);
+builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = FileStore.MaxRequestBytes);
 builder.AddAdmin();
 
 var app = builder.Build();
@@ -64,6 +71,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 app.MapSeo();
+app.MapFiles();
 
 await app.RunAsync();
 return 0;
