@@ -46,10 +46,27 @@ Detail lengkap ada di `tasks/todo.md`.
 - [x] Task 16: Admin pengalaman dan skill
 - [x] Checkpoint C: semua konten bisa dikelola lewat web
 
+### Fase 5: Tampilan, foto, dan gambar pintar (dikerjakan sebelum rilis)
+- [ ] Task 17: Spike — hapus latar gambar di browser (pilih model berlisensi terbuka, ukur kecepatan & kualitas)
+- [ ] Task 18: Pipeline gambar di server (putar otomatis, buang metadata/GPS, potong sesuai titik fokus, kecilkan, kompres)
+- [ ] Task 19: Admin gambar — klik titik fokus, pratinjau potongan, opsi "Hapus latar" (proyek & gambar pratinjau link)
+- [ ] Checkpoint D: upload gambar → otomatis rapi di kartu, halaman detail, dan pratinjau link
+- [ ] Task 20: Foto profil (baru) — upload + hapus latar, tampil di bagian Tentang
+- [ ] Task 21: Tema gelap/terang — default diatur di admin, tombol ☀/☾ untuk pengunjung, tanpa kedip, figur laci ikut
+- [ ] Task 22: Lokasi & peta — catatan "bisa remote" dulu, lalu tombol buka peta; lokasi pindah dari Tentang ke Kontak
+- [ ] Checkpoint E: semua fitur tampilan bisa diatur dari admin
+
 ### Fase 4: Rilis
 - [ ] Task 8: Isi konten asli lewat panel admin, **di laptop dulu** *(dilakukan Baim, dibantu)*
 - [ ] Task 9: Deploy *(DITUNDA: Render butuh kartu kredit. Kandidat tanpa kartu: Azure for Students + Neon. Konten lokal dipindah ke produksi dengan pg_dump.)*
 - [ ] Checkpoint: situs live, konten asli, bisa diperbarui lewat web
+
+## Keputusan Arsitektur — Fase 5
+- **Hapus latar dijalankan di browser admin, bukan di server.** Model segmentasi terlalu berat untuk RAM hosting gratis. Model dimuat sekali dari CDN saat fitur dipakai, hasil bisa dipratinjau sebelum disimpan, lalu dikirim ke server sebagai PNG transparan. Hanya model berlisensi Apache-2.0/MIT (mis. keluarga ISNet/U²-Net lewat onnxruntime-web); model non-komersial (RMBG) dan library AGPL tidak dipakai. Pilihan final ditentukan di Task 17.
+- **Pengolahan gambar di server dengan ImageSharp** (managed, tanpa library native di Docker). Setiap upload didekode ulang (sekaligus memvalidasi bahwa itu benar gambar), diputar sesuai EXIF, **metadata dibuang** (termasuk lokasi GPS dari foto HP), dipotong ke rasio tujuan di sekitar titik fokus, dikecilkan, dan dikompres (WebP untuk situs; JPEG untuk pratinjau link karena dukungan WebP di aplikasi chat tidak merata). Lisensi Six Labors dicek ulang saat implementasi (gratis untuk proyek open source/pribadi).
+- **File asli disimpan**, turunan dibuat dari asli. Mengubah titik fokus tidak perlu upload ulang.
+- **Tema lewat variabel CSS.** Token warna Tailwind (`bg-bg`, `text-fg`, …) dibuat punya nilai gelap dan terang; `<html data-theme>` dipasang oleh skrip kecil di `<head>` sebelum halaman digambar (tanpa kedip). Default dari admin (Gelap/Terang/Ikuti perangkat); pilihan pengunjung disimpan di browsernya. Figur Hairline mengikuti lewat atribut tema bawaan kernel.
+- **Peta hanya dimuat setelah diklik** (lebih cepat, tidak ada pelacakan pihak ketiga sebelum pengunjung memilih). Sebelum peta, tampil catatan "bisa remote". Admin diingatkan menulis kota, bukan alamat rumah.
 
 ## Risiko dan Mitigasi
 | Risiko | Dampak | Mitigasi |
@@ -61,7 +78,16 @@ Detail lengkap ada di `tasks/todo.md`.
 | Migrasi gagal saat startup di produksi | Sedang | Migrasi diuji dulu di Testcontainers dan Docker lokal sebelum push. Error muncul di log Render. Migrasi hanya menambah, tidak menghapus. |
 | Data hilang karena salah hapus | Sedang | Hapus selalu lewat halaman konfirmasi. Neon menyimpan riwayat (point-in-time restore 24 jam di paket gratis). |
 | Query per request membuat halaman lambat | Rendah | Datanya kecil (puluhan baris). Kalau perlu, ditambah cache di memori yang dibersihkan setiap admin menyimpan. |
+| Hapus latar di browser lambat/berat atau hasilnya jelek | Sedang | Task 17 (spike) dulu; jika gagal, fitur hapus latar dibatalkan dan sisanya tetap jalan. Opsi selalu bisa tidak dicentang. |
+| Lisensi model/library tidak cocok | Sedang | Hanya Apache-2.0/MIT; dicek dari sumber resmi di Task 17/18 dan dicatat di README. |
+| Foto HP membocorkan lokasi lewat EXIF GPS | Sedang | Semua metadata dibuang saat pengolahan (Task 18), dengan test. |
+| Tema terang membuat kontras jelek | Rendah | Palet terang dicek kontrasnya (WCAG AA) dan dilihat di browser untuk semua halaman. |
 | Test butuh Docker berjalan | Rendah | Testcontainers menyalakan container otomatis; kebutuhan ini dicatat di CLAUDE.md. |
+
+## Keputusan dari Baim (2 Des 2026, fitur tampilan)
+- Lokasi: tampil sebagai blok lokasi dengan peta ("lokasi saya"); sebelum peta dibuka ada catatan bahwa Baim bisa bekerja remote.
+- Tema: mode gelap/terang diatur dari admin + tombol tema untuk pengunjung (tanpa pengaturan warna aksen/font).
+- Gambar: dipotong otomatis + titik fokus bisa dipilih; ada opsi hapus latar untuk foto profil (fitur baru), gambar proyek, dan gambar pratinjau link; diproses di browser admin, gratis.
 
 ## Keputusan dari Baim (2 Des 2026)
 - Deploy ditunda karena Render meminta kartu kredit. Konten diisi lokal dulu (Task 8); saat hosting tersedia, database lokal (termasuk file) dipindah ke produksi dengan `pg_dump`/`psql`. Kandidat hosting tanpa kartu: Azure for Students (email kampus) + Neon; syarat dicek ulang saat itu.

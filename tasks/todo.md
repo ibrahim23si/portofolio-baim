@@ -326,6 +326,124 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
+## Fase 5: Tampilan, foto, dan gambar pintar
+
+## Task 17: Spike — hapus latar di browser
+
+**Deskripsi:** Uji coba terisolasi (halaman admin sementara, tanpa menyimpan apa pun): pilih model segmentasi berlisensi Apache-2.0/MIT yang bisa jalan dengan onnxruntime-web, muat dari CDN, proses 4 contoh (foto orang, foto produk, logo, screenshot), ukur waktu muat model, waktu proses, dan ukuran unduhan, lalu putuskan lanjut atau batal.
+
+**Kriteria penerimaan:**
+- [ ] Lisensi model dan library tercatat dari sumber resmi (bukan dari ingatan)
+- [ ] Foto orang dan foto produk menghasilkan PNG transparan yang layak; waktu proses ≤ ~10 detik di laptop Baim
+- [ ] Keputusan lanjut/batal + alasan dicatat di plan.md
+
+**Verifikasi:**
+- [ ] Manual: hasil 4 contoh dilihat berdampingan (asli vs hasil) di Chromium
+- [ ] Build: `dotnet build`
+
+**Dependensi:** Checkpoint C · **File:** `wwwroot/js/bg-remove.js` (sementara), halaman spike admin · **Ukuran:** S
+
+---
+
+## Task 18: Pipeline gambar di server
+
+**Deskripsi:** ImageSharp: dekode ulang setiap upload gambar, putar sesuai EXIF, buang semua metadata, potong ke rasio tujuan di sekitar titik fokus (0–1, default tengah), kecilkan, kompres (WebP untuk situs, JPEG untuk pratinjau link; latar transparan diratakan ke warna tema untuk JPEG). Simpan file asli + turunan; entitas menyimpan titik fokus. Migrasi database. Gambar lama tetap tampil.
+
+**Kriteria penerimaan:**
+- [ ] Gambar proyek tersimpan 1600×900 (16:9) dan gambar pratinjau 1200×630, apa pun ukuran aslinya, tanpa gepeng
+- [ ] Metadata EXIF (termasuk GPS) tidak ada di file turunan
+- [ ] Gambar transparan tetap transparan di WebP; diratakan ke latar di JPEG
+
+**Verifikasi:**
+- [ ] Test: ukuran/rasio turunan, titik fokus memengaruhi potongan, EXIF hilang, file rusak ditolak
+- [ ] Build: `dotnet build`
+
+**Dependensi:** Task 13 · **File:** `Files/ImagePipeline.cs`, `Files/FileStore.cs`, `Data/Entities.cs`, migrasi, test · **Ukuran:** M
+
+---
+
+## Task 19: Admin gambar — titik fokus, pratinjau, hapus latar
+
+**Deskripsi:** Di form proyek dan profil (gambar pratinjau link): setelah memilih gambar, tampil pratinjau dengan bingkai potongan; klik di gambar untuk memindah titik fokus; centang "Hapus latar" untuk memproses di browser (hasil Task 17) sebelum dikirim. Titik fokus gambar yang sudah ada bisa diubah tanpa upload ulang.
+
+**Kriteria penerimaan:**
+- [ ] Klik titik fokus → potongan di situs mengikuti
+- [ ] "Hapus latar" menghasilkan gambar transparan yang tersimpan dan tampil benar di kartu
+- [ ] Tanpa JS, upload biasa tetap berfungsi (fokus tengah, tanpa hapus latar)
+
+**Verifikasi:**
+- [ ] Test: simpan titik fokus, ubah titik fokus gambar lama
+- [ ] Manual: alur lengkap di Chromium dengan foto asli
+
+**Dependensi:** Task 17, Task 18 · **File:** `Pages/Admin/Proyek/Edit*`, `Pages/Admin/Profil*`, `wwwroot/js/image-editor.js`, test · **Ukuran:** M
+
+---
+
+## Checkpoint D: Gambar pintar
+- [ ] `dotnet build` dan `dotnet test` lolos
+- [ ] Upload foto HP sembarang → rapi di kartu, detail, dan pratinjau link
+- [ ] Review bersama Baim
+
+---
+
+## Task 20: Foto profil
+
+**Deskripsi:** Field foto profil di `/admin/profil` (potong 4:5 di sekitar titik fokus, opsi hapus latar). Ditampilkan di bagian Tentang (berdampingan dengan teks di desktop, di atas teks di HP); tanpa foto, tata letak seperti sekarang.
+
+**Kriteria penerimaan:**
+- [ ] Foto tampil di Tentang dengan `alt` berisi nama; tanpa foto tidak ada ruang kosong
+- [ ] Foto berlatar transparan menyatu dengan tema gelap maupun terang
+- [ ] Ganti/hapus foto menghapus file lama
+
+**Verifikasi:**
+- [ ] Test: upload, ganti, hapus, tampil di beranda
+- [ ] Manual: desktop + HP
+
+**Dependensi:** Task 19 · **File:** `Data/Entities.cs`, migrasi, `Pages/Admin/Profil*`, `_About.cshtml`, test · **Ukuran:** S
+
+---
+
+## Task 21: Tema gelap/terang
+
+**Deskripsi:** Pengaturan "Tampilan" di admin: Gelap / Terang / Ikuti perangkat (default situs). Tombol ☀/☾ di navbar untuk pengunjung (pilihan disimpan di browser). Palet terang untuk semua token warna; skrip kecil di `<head>` memasang tema sebelum halaman digambar; figur laci, halaman admin, 404, dan halaman 413 ikut.
+
+**Kriteria penerimaan:**
+- [ ] Mengubah default di admin langsung berlaku untuk pengunjung baru; tombol pengunjung menimpanya dan diingat
+- [ ] Tidak ada kedipan tema saat halaman dimuat
+- [ ] Kontras teks utama dan teks redup memenuhi WCAG AA di kedua tema
+
+**Verifikasi:**
+- [ ] Test: default dari admin tampil di HTML; tombol ada dengan label aksesibel
+- [ ] Manual: semua halaman di kedua tema, desktop + HP; cek kontras
+
+**Dependensi:** Checkpoint C · **File:** `Styles/app.css`, `_Layout.cshtml`, `_AdminLayout.cshtml`, `_Navbar.cshtml`, `wwwroot/js/theme.js`, `Data/Entities.cs`, migrasi, `Pages/Admin/Tampilan*`, test · **Ukuran:** M
+
+---
+
+## Task 22: Lokasi & peta
+
+**Deskripsi:** Di `/admin/profil`: lokasi (kota), catatan remote (mis. "Terbuka untuk kerja remote dari mana saja"), dan pilihan tampilkan peta. Di situs: blok lokasi di bagian Kontak menampilkan kota + catatan remote dulu, lalu tombol "Lihat peta" yang memuat peta (iframe) hanya setelah diklik. Lokasi dihapus dari bagian Tentang. Admin diingatkan menulis kota, bukan alamat rumah.
+
+**Kriteria penerimaan:**
+- [ ] Sebelum diklik tidak ada request ke penyedia peta; setelah diklik peta lokasi tampil
+- [ ] Lokasi kosong → blok lokasi tidak tampil sama sekali
+- [ ] Catatan remote tampil sebelum peta
+
+**Verifikasi:**
+- [ ] Test: blok tampil/tidak sesuai data; tidak ada iframe peta di HTML awal
+- [ ] Manual: klik "Lihat peta" di desktop + HP
+
+**Dependensi:** Checkpoint C · **File:** `Data/Entities.cs`, migrasi, `Pages/Admin/Profil*`, `_Contact.cshtml`, `_About.cshtml`, JS kecil, test · **Ukuran:** S
+
+---
+
+## Checkpoint E: Tampilan bisa diatur dari admin
+- [ ] `dotnet build` dan `dotnet test` lolos
+- [ ] Tema, foto, gambar, dan lokasi diatur dari admin dan tampil benar di kedua tema
+- [ ] Review bersama Baim sebelum rilis
+
+---
+
 ## Fase 4: Rilis
 
 ## Task 9: Deploy *(DITUNDA — Render butuh kartu kredit; lihat plan.md)*
