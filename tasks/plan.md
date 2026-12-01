@@ -42,7 +42,7 @@ Detail lengkap ada di `tasks/todo.md`.
 - [x] Task 13: Penyimpanan dan penyajian file
 - [x] Task 14: Admin profil, link sosial, CV, gambar OG
 - [x] Checkpoint B: login → ubah email → langsung terlihat di beranda
-- [ ] Task 15: Admin proyek (tambah/ubah/hapus/urutkan + gambar)
+- [x] Task 15: Admin proyek (tambah/ubah/hapus/urutkan + gambar)
 - [ ] Task 16: Admin pengalaman dan skill
 - [ ] Checkpoint C: semua konten bisa dikelola lewat web
 

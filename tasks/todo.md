@@ -283,14 +283,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 15: Admin proyek
+## Task 15: Admin proyek ✅
 
 **Deskripsi:** `/admin/proyek`: daftar (dengan urutan naik/turun), tambah, ubah, hapus (halaman konfirmasi). Field: judul, slug (otomatis dari judul, bisa diubah; huruf kecil, angka, tanda hubung; unik), ringkasan, detail (satu paragraf per baris kosong), tag (dipisah koma), link demo/repo (http/https), gambar (upload/ganti/hapus).
 
 **Kriteria penerimaan:**
-- [ ] Proyek baru langsung muncul di beranda, di `/projects/{slug}`, dan di sitemap
-- [ ] Slug duplikat atau tidak valid ditolak dengan pesan yang jelas
-- [ ] Menghapus proyek juga menghapus gambarnya; urutan di beranda mengikuti urutan di admin
+- [x] Proyek baru langsung muncul di beranda, di `/projects/{slug}`, dan di sitemap
+- [x] Slug duplikat atau tidak valid ditolak dengan pesan yang jelas
+- [x] Menghapus proyek juga menghapus gambarnya; urutan di beranda mengikuti urutan di admin
 
 **Verifikasi:**
 - [ ] Test: tambah/ubah/hapus/urutkan; validasi slug; gambar ikut terhapus

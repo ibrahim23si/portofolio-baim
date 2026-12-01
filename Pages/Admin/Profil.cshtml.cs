@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,7 @@ using Portofolio.Files;
 
 namespace Portofolio.Pages.Admin;
 
-public sealed partial class ProfilModel(PortfolioDb db, FileStore files, TimeProvider clock) : PageModel
+public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider clock) : PageModel
 {
     public const int MaxAboutParagraphs = 10;
     public const int MaxLinks = 12;
@@ -93,7 +92,7 @@ public sealed partial class ProfilModel(PortfolioDb db, FileStore files, TimePro
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
         var profile = await db.Profiles.SingleAsync(ct);
-        var about = SplitParagraphs(Input.About);
+        var about = AdminText.SplitParagraphs(Input.About);
         if (about.Count > MaxAboutParagraphs)
         {
             ModelState.AddModelError("Input.About", $"Maksimal {MaxAboutParagraphs} paragraf.");
@@ -171,7 +170,7 @@ public sealed partial class ProfilModel(PortfolioDb db, FileStore files, TimePro
                 ModelState.AddModelError($"Links[{i}].Href", "URL wajib diisi.");
             else if (href.Length > 500)
                 ModelState.AddModelError($"Links[{i}].Href", "URL maksimal 500 karakter.");
-            else if (!IsHttpUrl(href))
+            else if (!AdminText.IsHttpUrl(href))
                 ModelState.AddModelError($"Links[{i}].Href", "URL harus diawali https:// atau http://.");
             kept.Add(l);
         }
@@ -182,19 +181,6 @@ public sealed partial class ProfilModel(PortfolioDb db, FileStore files, TimePro
         return kept;
     }
 
-    public static bool IsHttpUrl(string value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var u)
-        && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)
-        && !string.IsNullOrEmpty(u.Host);
-
-    /// <summary>Paragraf dipisah baris kosong; spasi di tepi dibuang; paragraf kosong diabaikan.</summary>
-    public static List<string> SplitParagraphs(string? text) =>
-        string.IsNullOrWhiteSpace(text)
-            ? []
-            : [.. BlankLine().Split(text.Replace("\r\n", "\n").Trim())
-                .Select(p => p.Trim())
-                .Where(p => p.Length > 0)];
-
     private async Task LoadFilesAsync(SiteProfile p, CancellationToken ct)
     {
         CurrentCvId = p.CvFileId;
@@ -203,7 +189,4 @@ public sealed partial class ProfilModel(PortfolioDb db, FileStore files, TimePro
             ? await db.Files.AsNoTracking().Where(f => f.Id == id).Select(f => f.FileName).SingleOrDefaultAsync(ct)
             : null;
     }
-
-    [GeneratedRegex(@"\n[ \t]*\n\s*")]
-    private static partial Regex BlankLine();
 }

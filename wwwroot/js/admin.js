@@ -1,7 +1,8 @@
 /*
  * Bantuan kecil untuk form admin. Semua form tetap berfungsi tanpa JS; ini hanya menambah kenyamanan:
  * - baris link: tombol ↑/↓ dan "+ Tambah link" (urutan baris di DOM = urutan yang disimpan, lewat Links.Index);
- * - input file [data-max-bytes]: peringatan langsung jika file terlalu besar, sebelum diupload.
+ * - input file [data-max-bytes]: peringatan langsung jika file terlalu besar, sebelum diupload;
+ * - slug proyek: pratinjau slug dari judul (placeholder) selama kolom slug dikosongkan.
  */
 (() => {
   for (const el of document.querySelectorAll(".js-only")) el.hidden = false;
@@ -42,4 +43,15 @@
       msg.textContent = "";
     }
   });
+
+  // Sama dengan AdminText.Slugify di server: "Sistem Kasir Ü!" → "sistem-kasir-u".
+  const slugify = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100).replace(/-+$/, "") || "proyek";
+  const source = document.querySelector("[data-slug-source]");
+  const target = document.querySelector("[data-slug-target]");
+  if (source && target) {
+    const update = () => { target.placeholder = source.value.trim() ? slugify(source.value) : "dibuat otomatis dari judul"; };
+    source.addEventListener("input", update);
+    update();
+  }
 })();

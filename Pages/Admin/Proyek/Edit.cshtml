@@ -1,0 +1,102 @@
+@page "/admin/proyek/{id:int}"
+@model Portofolio.Pages.Admin.Proyek.EditModel
+@using Portofolio.Files
+@{
+    ViewData["Title"] = Model.IsNew ? "Tambah proyek" : "Ubah proyek";
+}
+<a asp-page="/Admin/Proyek/Index" class="text-sm text-muted hover:text-fg">← Semua proyek</a>
+<div class="mt-3 flex flex-wrap items-end justify-between gap-3">
+    <h1 class="text-2xl font-bold">@ViewData["Title"]</h1>
+    @if (!Model.IsNew && Model.SavedSlug is not null)
+    {
+        <a href="/projects/@Model.SavedSlug" target="_blank" rel="noopener" class="text-sm text-muted hover:text-fg">Lihat halaman proyek ↗</a>
+    }
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="mt-6 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="alert">
+        Ada isian yang perlu diperbaiki (lihat tulisan merah di bawah). Belum ada yang disimpan.
+        @if (Request.HasFormContentType && Request.Form.Files.Count > 0)
+        {
+            <span>Gambar yang tadi dipilih perlu dipilih ulang.</span>
+        }
+    </div>
+}
+
+<form method="post" enctype="multipart/form-data" class="mt-8 space-y-6" novalidate>
+    <section class="@AdminUi.Section">
+        <div class="grid gap-5 md:grid-cols-2">
+            <div class="md:col-span-2">
+                <label asp-for="Input.Title" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Title" class="@AdminUi.Field" data-slug-source />
+                <span asp-validation-for="Input.Title" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Slug" class="@AdminUi.Label"></label>
+                <div class="mt-1 flex items-stretch overflow-hidden rounded-md border border-line bg-bg focus-within:border-accent">
+                    <span class="flex items-center bg-card px-3 font-mono text-sm text-muted">/projects/</span>
+                    <input asp-for="Input.Slug" class="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-fg outline-none" placeholder="dibuat otomatis dari judul" data-slug-target autocapitalize="none" spellcheck="false" />
+                </div>
+                <span class="@AdminUi.Hint">Kosongkan agar dibuat dari judul. Huruf kecil, angka, tanda hubung.@(Model.IsNew ? "" : " Mengubah slug mengubah alamat halaman proyek ini.")</span>
+                <span asp-validation-for="Input.Slug" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Description" class="@AdminUi.Label"></label>
+                <textarea asp-for="Input.Description" rows="2" class="@AdminUi.Field"></textarea>
+                <span class="@AdminUi.Hint">1–2 kalimat: apa proyeknya, peranmu, hasilnya. Tampil di kartu proyek.</span>
+                <span asp-validation-for="Input.Description" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Details" class="@AdminUi.Label"></label>
+                <textarea asp-for="Input.Details" rows="8" class="@AdminUi.Field"></textarea>
+                <span class="@AdminUi.Hint">Cerita lengkap di halaman proyek. Pisahkan paragraf dengan satu baris kosong. Kosong = memakai ringkasan.</span>
+                <span asp-validation-for="Input.Details" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Tags" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Tags" class="@AdminUi.Field" placeholder="mis. Laravel, MySQL, UI/UX" />
+                <span class="@AdminUi.Hint">Pisahkan dengan koma (maks. @EditModel.MaxTags).</span>
+                <span asp-validation-for="Input.Tags" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.DemoUrl" class="@AdminUi.Label"></label>
+                <input asp-for="Input.DemoUrl" type="url" class="@AdminUi.Field" placeholder="https://… (opsional)" />
+                <span asp-validation-for="Input.DemoUrl" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.RepoUrl" class="@AdminUi.Label"></label>
+                <input asp-for="Input.RepoUrl" type="url" class="@AdminUi.Field" placeholder="https://github.com/… (opsional)" />
+                <span asp-validation-for="Input.RepoUrl" class="@AdminUi.Error"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="@AdminUi.Section">
+        <label for="ImageUpload" class="@AdminUi.Label">Gambar proyek</label>
+        @if (Model.CurrentImageId is { } img)
+        {
+            <img src="/files/@img.ToString("N")" alt="Gambar proyek saat ini" width="1600" height="900" class="mt-2 aspect-video w-full max-w-md rounded-md border border-line object-cover" />
+            <label class="mt-2 flex items-center gap-2 text-sm text-muted"><input type="checkbox" asp-for="RemoveImage" /> Hapus gambar</label>
+        }
+        else
+        {
+            <p class="mt-2 text-sm text-muted">Belum ada gambar; kartu proyek tampil tanpa gambar.</p>
+        }
+        <input id="ImageUpload" name="ImageUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-max-bytes="@FileStore.MaxImageBytes" class="@AdminUi.File mt-3" />
+        <span class="@AdminUi.Hint">Tangkapan layar atau foto proyek, rasio 16:9 (mis. 1600×900); @FileStore.Describe(FileKind.Image).</span>
+        <span data-file-error class="@AdminUi.Error"></span>
+        <span asp-validation-for="ImageUpload" class="@AdminUi.Error"></span>
+    </section>
+
+    <div class="flex items-center gap-4">
+        <button type="submit" class="@AdminUi.Primary">@(Model.IsNew ? "Tambah proyek" : "Simpan perubahan")</button>
+        <a asp-page="/Admin/Proyek/Index" class="text-sm text-muted hover:text-fg">Batal</a>
+        @if (!Model.IsNew)
+        {
+            <a asp-page="/Admin/Proyek/Delete" asp-route-id="@Model.Id" class="ml-auto text-sm text-muted hover:text-accent">Hapus proyek…</a>
+        }
+    </div>
+</form>
+
+<script src="~/js/admin.js" asp-append-version="true" defer></script>

@@ -20,9 +20,10 @@
             <a asp-page="/Admin/Index" class="font-bold">Panel Admin</a>
             @if (signedIn)
             {
-                <nav class="flex items-center gap-5 text-sm text-muted" aria-label="Navigasi admin">
+                <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted" aria-label="Navigasi admin">
                     <a asp-page="/Admin/Index" class="hover:text-fg">Dasbor</a>
                     <a asp-page="/Admin/Profil" class="hover:text-fg">Profil</a>
+                    <a asp-page="/Admin/Proyek/Index" class="hover:text-fg">Proyek</a>
                     <a href="/" target="_blank" rel="noopener" class="hover:text-fg">Lihat situs ↗</a>
                     <form method="post" asp-page="/Admin/Logout">
                         <button type="submit" class="hover:text-fg">Keluar</button>

@@ -174,7 +174,7 @@ public sealed class AdminProfileTests(PostgresFixture pg) : AppTest(pg)
     [InlineData("  Satu.\r\n   \r\n\r\nDua.\nmasih dua.  ", new[] { "Satu.", "Dua.\nmasih dua." })]
     [InlineData("", new string[0])]
     public void About_text_is_split_on_blank_lines(string text, string[] expected) =>
-        Assert.Equal(expected, Portofolio.Pages.Admin.ProfilModel.SplitParagraphs(text));
+        Assert.Equal(expected, Portofolio.Pages.Admin.AdminText.SplitParagraphs(text));
 }
 
 /// <summary>Batas ukuran kiriman (Task 13/14): ditolak sebelum dibaca, dengan pesan jelas.</summary>
