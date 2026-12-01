@@ -170,6 +170,41 @@ public sealed partial class AdminAuthTests(PostgresFixture pg) : AppTest(pg)
         Assert.False(broken.Verify("baim", "bukan-hash"));
     }
 
+    [Theory]
+    [InlineData("baim12345678", false)] // password asli yang tertempel sebagai hash
+    [InlineData("", false)]
+    [InlineData("AAAA", false)]
+    [InlineData(null, true)] // null = pakai hash asli
+    public void Hash_validity_check_catches_a_pasted_password(string? value, bool expected)
+    {
+        var hash = value ?? AdminCredentials.Hash("password-yang-panjang");
+        var creds = new AdminCredentials(Microsoft.Extensions.Options.Options.Create(new AdminOptions { Username = "baim", PasswordHash = hash }));
+        Assert.Equal(expected, creds.HashLooksValid);
+    }
+
+    [Fact]
+    public void User_secrets_writer_keeps_other_keys()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "secrets.json");
+        try
+        {
+            File.WriteAllText(EnsureDir(path), """{ "Lain:Kunci": "tetap", "Admin:Username": "lama" }""");
+
+            UserSecrets.Write(new() { ["Admin:Username"] = "baim", ["Admin:PasswordHash"] = "hash" }, path);
+
+            var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+            Assert.Equal("tetap", (string?)json["Lain:Kunci"]);
+            Assert.Equal("baim", (string?)json["Admin:Username"]);
+            Assert.Equal("hash", (string?)json["Admin:PasswordHash"]);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+
+        static string EnsureDir(string p) { Directory.CreateDirectory(Path.GetDirectoryName(p)!); return p; }
+    }
+
     private static async Task<HttpResponseMessage> Login(HttpClient browser, string username, string password, string? returnUrl = null)
     {
         var page = await (await browser.GetAsync("/admin/login")).Content.ReadAsStringAsync();

@@ -6,8 +6,8 @@ using Portofolio.Files;
 using Portofolio.Seo;
 using Portofolio.Services;
 
-// `dotnet run -- hash-password`: buat hash password admin lalu keluar (tanpa menjalankan situs).
-if (AdminSetup.TryRunHashPasswordCommand(args))
+// `dotnet run -- set-admin` / `dotnet run -- hash-password`: atur login admin lalu keluar (tanpa menjalankan situs).
+if (AdminSetup.TryRunAdminCommand(args))
 {
     return Environment.ExitCode;
 }
@@ -47,10 +47,17 @@ catch (Exception ex)
     return 1;
 }
 
-if (!app.Services.GetRequiredService<AdminCredentials>().IsConfigured)
+var admin = app.Services.GetRequiredService<AdminCredentials>();
+if (!admin.IsConfigured)
 {
     app.Logger.LogWarning(
-        "Login admin belum dikonfigurasi (Admin:Username dan Admin:PasswordHash). Panel admin tidak bisa dipakai sampai diisi.");
+        "Login admin belum dikonfigurasi (Admin:Username dan Admin:PasswordHash). Lokal: jalankan `dotnet run -- set-admin`.");
+}
+else if (!admin.HashLooksValid)
+{
+    app.Logger.LogWarning(
+        "Admin:PasswordHash bukan hash yang valid (mungkin password asli yang tertempel), jadi login admin pasti gagal. " +
+        "Lokal: jalankan `dotnet run -- set-admin`. Render: isi Admin__PasswordHash dengan hasil `dotnet run -- hash-password`.");
 }
 
 if (!app.Environment.IsDevelopment())

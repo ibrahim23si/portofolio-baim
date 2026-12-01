@@ -30,6 +30,21 @@ public sealed class AdminCredentials(IOptions<AdminOptions> options)
 
     public string? Username => options.Value.Username;
 
+    /// <summary>
+    /// False jika PasswordHash terisi tapi bukan hash dari <see cref="Hash"/> (mis. password asli yang tertempel).
+    /// Hash v3 ASP.NET Core: base64, byte pertama 0x01.
+    /// </summary>
+    public bool HashLooksValid
+    {
+        get
+        {
+            var h = options.Value.PasswordHash;
+            if (string.IsNullOrWhiteSpace(h)) return false;
+            var bytes = new byte[h.Length];
+            return Convert.TryFromBase64String(h, bytes, out var n) && n > 13 && bytes[0] == 0x01;
+        }
+    }
+
     public bool Verify(string? username, string? password)
     {
         if (!IsConfigured || string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
