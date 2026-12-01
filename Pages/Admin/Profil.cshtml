@@ -1,0 +1,168 @@
+@page "/admin/profil"
+@model Portofolio.Pages.Admin.ProfilModel
+@using Portofolio.Files
+@{
+    ViewData["Title"] = "Profil & kontak";
+    // Baris link: semua yang dikirim/tersimpan, ditambah baris kosong hingga ada 2 baris kosong di akhir (untuk menambah tanpa JS).
+    var rows = Model.Links.ToList();
+    var trailingBlank = rows.AsEnumerable().Reverse().TakeWhile(l => l.IsBlank).Count();
+    for (var k = trailingBlank; k < 2; k++) rows.Add(new());
+}
+
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold">Profil & kontak</h1>
+        <p class="mt-1 text-muted">Tampil di Hero, "Tentang Saya", dan "Kontak".</p>
+    </div>
+    <a href="/" target="_blank" rel="noopener" class="text-sm text-muted hover:text-fg">Lihat situs ↗</a>
+</div>
+
+@if (Model.Flash is not null)
+{
+    <p class="mt-6 rounded-md border border-line bg-card px-4 py-3 text-sm" role="status">✓ @Model.Flash</p>
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="mt-6 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm" role="alert">
+        Ada isian yang perlu diperbaiki (lihat tulisan merah di bawah). Belum ada yang disimpan.
+        @if (Request.HasFormContentType && Request.Form.Files.Count > 0)
+        {
+            <span>File yang tadi dipilih perlu dipilih ulang.</span>
+        }
+    </div>
+}
+
+<form method="post" enctype="multipart/form-data" class="mt-8 space-y-6" novalidate>
+    <section class="@AdminUi.Section">
+        <h2 class="@AdminUi.SectionTitle">Identitas</h2>
+        <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div>
+                <label asp-for="Input.Name" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Name" class="@AdminUi.Field" />
+                <span asp-validation-for="Input.Name" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Nickname" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Nickname" class="@AdminUi.Field" />
+                <span asp-validation-for="Input.Nickname" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Role" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Role" class="@AdminUi.Field" />
+                <span asp-validation-for="Input.Role" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.Location" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Location" class="@AdminUi.Field" placeholder="mis. Pekanbaru, Indonesia" />
+                <span asp-validation-for="Input.Location" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Tagline" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Tagline" class="@AdminUi.Field" />
+                <span class="@AdminUi.Hint">Satu kalimat di bawah nama, di bagian paling atas situs.</span>
+                <span asp-validation-for="Input.Tagline" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.About" class="@AdminUi.Label"></label>
+                <textarea asp-for="Input.About" rows="7" class="@AdminUi.Field"></textarea>
+                <span class="@AdminUi.Hint">Pisahkan paragraf dengan satu baris kosong (maks. @ProfilModel.MaxAboutParagraphs paragraf).</span>
+                <span asp-validation-for="Input.About" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label asp-for="Input.Email" class="@AdminUi.Label"></label>
+                <input asp-for="Input.Email" type="email" class="@AdminUi.Field" autocomplete="email" />
+                <span class="@AdminUi.Hint">Tampil di bagian "Kontak" sebagai tautan email.</span>
+                <span asp-validation-for="Input.Email" class="@AdminUi.Error"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="@AdminUi.Section">
+        <h2 class="@AdminUi.SectionTitle">Link sosial</h2>
+        <p class="mt-2 text-sm text-muted">Urutan di sini = urutan di situs. Baris kosong diabaikan.</p>
+        <span asp-validation-for="Links" class="@AdminUi.Error"></span>
+        <div id="link-rows" class="mt-4 space-y-3">
+            @for (var i = 0; i < rows.Count; i++)
+            {
+                var l = rows[i];
+                <div class="link-row grid items-start gap-3 rounded-md border border-line p-3 sm:grid-cols-[10rem_1fr_auto]">
+                    <input type="hidden" name="Links.Index" value="@i" />
+                    <div>
+                        <label class="sr-only" for="link-label-@i">Label</label>
+                        <input id="link-label-@i" name="Links[@i].Label" value="@l.Label" placeholder="mis. GitHub" class="@AdminUi.Field mt-0" />
+                        @if (Model.LinkError(i, "Label") is { } e1) { <span class="@AdminUi.Error">@e1</span> }
+                    </div>
+                    <div>
+                        <label class="sr-only" for="link-href-@i">URL</label>
+                        <input id="link-href-@i" name="Links[@i].Href" value="@l.Href" type="url" placeholder="https://…" class="@AdminUi.Field mt-0" />
+                        @if (Model.LinkError(i, "Href") is { } e2) { <span class="@AdminUi.Error">@e2</span> }
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 text-sm">
+                        <button type="button" data-move="up" class="js-only rounded px-2 text-muted hover:text-fg" aria-label="Naikkan" hidden>↑</button>
+                        <button type="button" data-move="down" class="js-only rounded px-2 text-muted hover:text-fg" aria-label="Turunkan" hidden>↓</button>
+                        <label class="flex items-center gap-1 text-muted"><input type="checkbox" name="Links[@i].Remove" value="true" checked="@l.Remove" /> Hapus</label>
+                    </div>
+                </div>
+            }
+        </div>
+        <button type="button" data-add-link class="js-only @AdminUi.Secondary mt-3" hidden>+ Tambah link</button>
+        <template id="link-row-template">
+            <div class="link-row grid items-start gap-3 rounded-md border border-line p-3 sm:grid-cols-[10rem_1fr_auto]">
+                <input type="hidden" name="Links.Index" value="__i__" />
+                <div><input name="Links[__i__].Label" placeholder="mis. GitHub" aria-label="Label" class="@AdminUi.Field mt-0" /></div>
+                <div><input name="Links[__i__].Href" type="url" placeholder="https://…" aria-label="URL" class="@AdminUi.Field mt-0" /></div>
+                <div class="flex items-center gap-2 pt-2 text-sm">
+                    <button type="button" data-move="up" class="rounded px-2 text-muted hover:text-fg" aria-label="Naikkan">↑</button>
+                    <button type="button" data-move="down" class="rounded px-2 text-muted hover:text-fg" aria-label="Turunkan">↓</button>
+                    <label class="flex items-center gap-1 text-muted"><input type="checkbox" name="Links[__i__].Remove" value="true" /> Hapus</label>
+                </div>
+            </div>
+        </template>
+    </section>
+
+    <section class="@AdminUi.Section">
+        <h2 class="@AdminUi.SectionTitle">File</h2>
+        <div class="mt-5 grid gap-8 md:grid-cols-2">
+            <div>
+                <label for="CvUpload" class="@AdminUi.Label">CV (tombol "Unduh CV")</label>
+                @if (Model.CurrentCvId is { } cvId)
+                {
+                    <p class="mt-2 text-sm">Saat ini: <a href="/files/@cvId.ToString("N")" target="_blank" rel="noopener" class="underline">@Model.CurrentCvName</a></p>
+                    <label class="mt-2 flex items-center gap-2 text-sm text-muted"><input type="checkbox" asp-for="RemoveCv" /> Hapus CV (tombol disembunyikan)</label>
+                }
+                else
+                {
+                    <p class="mt-2 text-sm text-muted">Belum ada CV, jadi tombol "Unduh CV" tidak tampil.</p>
+                }
+                <input id="CvUpload" name="CvUpload" type="file" accept=".pdf,application/pdf" data-max-bytes="@FileStore.MaxPdfBytes" class="@AdminUi.File mt-3" />
+                <span class="@AdminUi.Hint">@FileStore.Describe(FileKind.Pdf). Memilih file baru akan mengganti yang lama.</span>
+                <span data-file-error class="@AdminUi.Error"></span>
+                <span asp-validation-for="CvUpload" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label for="OgUpload" class="@AdminUi.Label">Gambar pratinjau link (Open Graph)</label>
+                @if (Model.CurrentOgId is { } ogId)
+                {
+                    <img src="/files/@ogId.ToString("N")" alt="Gambar pratinjau saat ini" width="1200" height="630" class="mt-2 aspect-[1200/630] w-full rounded-md border border-line object-cover" />
+                    <label class="mt-2 flex items-center gap-2 text-sm text-muted"><input type="checkbox" asp-for="RemoveOg" /> Hapus (kembali ke gambar bawaan)</label>
+                }
+                else
+                {
+                    <img src="/og.png" alt="Gambar pratinjau bawaan" width="1200" height="630" class="mt-2 aspect-[1200/630] w-full rounded-md border border-line object-cover opacity-70" />
+                    <p class="mt-2 text-sm text-muted">Memakai gambar bawaan.</p>
+                }
+                <input id="OgUpload" name="OgUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-max-bytes="@FileStore.MaxImageBytes" class="@AdminUi.File mt-3" />
+                <span class="@AdminUi.Hint">Muncul saat link situs dibagikan (WhatsApp, LinkedIn). Ideal 1200×630; @FileStore.Describe(FileKind.Image).</span>
+                <span data-file-error class="@AdminUi.Error"></span>
+                <span asp-validation-for="OgUpload" class="@AdminUi.Error"></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="flex items-center gap-4">
+        <button type="submit" class="@AdminUi.Primary">Simpan perubahan</button>
+        <a asp-page="/Admin/Index" class="text-sm text-muted hover:text-fg">Batal</a>
+    </div>
+</form>
+
+<script src="~/js/admin.js" asp-append-version="true" defer></script>

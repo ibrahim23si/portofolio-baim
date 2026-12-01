@@ -18,8 +18,8 @@ public sealed class SiteUrls(IOptions<SiteOptions> options)
     /// <summary>URL file yang disimpan di database (disajikan oleh endpoint /files), atau null.</summary>
     public static string? File(Guid? id) => id is { } x ? $"/files/{x:N}" : null;
 
-    /// <summary>Tombol "Unduh CV": file dari admin jika ada, selain itu /cv.pdf di wwwroot.</summary>
-    public static string Cv(SiteProfile profile) => File(profile.CvFileId) ?? "/cv.pdf";
+    /// <summary>URL tombol "Unduh CV", atau null jika belum ada CV (tombol disembunyikan).</summary>
+    public static string? Cv(SiteProfile profile) => File(profile.CvFileId);
 
     public string OgImage(SiteProfile? profile) => Absolute(File(profile?.OgImageFileId) ?? "/og.png");
 }

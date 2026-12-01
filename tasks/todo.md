@@ -258,14 +258,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 14: Admin profil, link sosial, CV, gambar OG
+## Task 14: Admin profil, link sosial, CV, gambar OG ✅
 
 **Deskripsi:** Halaman `/admin/profil`: ubah nama, panggilan, role, lokasi, tagline, paragraf "Tentang", email; kelola link sosial (tambah, ubah, hapus, urutkan); upload/ganti/hapus CV dan gambar OG. Validasi server-side, pesan error di samping field, notifikasi "Tersimpan". Tombol "Unduh CV" dan meta OG memakai file dari database jika ada. Verifikasi juga batas ukuran request (~6 MB) lewat form upload yang sudah login: belum bisa diuji di Task 13 karena tanpa token antiforgery request sudah ditolak lebih dulu.
 
 **Kriteria penerimaan:**
-- [ ] Mengubah email lewat admin langsung tampil di section Kontak
-- [ ] Input tidak valid (email salah, URL bukan http/https, field wajib kosong) ditolak tanpa kehilangan isian lain
-- [ ] CV yang diupload terbuka dari tombol "Unduh CV"; tanpa CV tombolnya disembunyikan
+- [x] Mengubah email lewat admin langsung tampil di section Kontak
+- [x] Input tidak valid (email salah, URL bukan http/https, field wajib kosong) ditolak tanpa kehilangan isian lain
+- [x] CV yang diupload terbuka dari tombol "Unduh CV"; tanpa CV tombolnya disembunyikan
 
 **Verifikasi:**
 - [ ] Test: simpan profil valid/tidak valid; CRUD link sosial; upload CV → tombol mengarah ke `/files/...`
@@ -277,8 +277,8 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 ---
 
 ## Checkpoint B: Admin pertama berfungsi
-- [ ] `dotnet build` dan `dotnet test` lolos
-- [ ] Login → ubah email → langsung terlihat di beranda
+- [x] `dotnet build` dan `dotnet test` lolos
+- [x] Login → ubah email → langsung terlihat di beranda
 - [ ] Review bersama Baim sebelum lanjut
 
 ---

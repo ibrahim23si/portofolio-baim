@@ -1,11 +1,10 @@
 using System.Net;
-using System.Text.RegularExpressions;
 using Portofolio.Auth;
 
 namespace Portofolio.Tests;
 
 /// <summary>Login admin (Task 12).</summary>
-public sealed partial class AdminAuthTests(PostgresFixture pg) : AppTest(pg)
+public sealed class AdminAuthTests(PostgresFixture pg) : AppTest(pg)
 {
     private readonly PostgresFixture _pg = pg;
 
@@ -216,16 +215,7 @@ public sealed partial class AdminAuthTests(PostgresFixture pg) : AppTest(pg)
         return await browser.PostAsync("/admin/login", Form([.. fields]));
     }
 
-    private static FormUrlEncodedContent Form(params (string Key, string Value)[] fields) =>
-        new(fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value)));
+    private static FormUrlEncodedContent Form(params (string Key, string Value)[] fields) => Forms.Encoded(fields);
 
-    private static string Token(string html)
-    {
-        var m = TokenRegex().Match(html);
-        Assert.True(m.Success, "Token antiforgery tidak ditemukan.");
-        return WebUtility.HtmlDecode(m.Groups[1].Value);
-    }
-
-    [GeneratedRegex("""name="__RequestVerificationToken" type="hidden" value="([^"]+)" """)]
-    private static partial Regex TokenRegex();
+    private static string Token(string html) => Forms.Token(html);
 }

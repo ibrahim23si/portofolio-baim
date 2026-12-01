@@ -17,9 +17,12 @@
             <a href="#projects" class="rounded-md bg-accent px-5 py-3 font-medium text-white hover:opacity-90">
                 Lihat Proyek
             </a>
-            <a href="@SiteUrls.Cv(p)" class="rounded-md border border-line px-5 py-3 font-medium hover:bg-card">
-                Unduh CV
-            </a>
+            @if (SiteUrls.Cv(p) is { } cv)
+            {
+                <a href="@cv" class="rounded-md border border-line px-5 py-3 font-medium hover:bg-card">
+                    Unduh CV
+                </a>
+            }
         </div>
     </div>
 

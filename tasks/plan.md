@@ -40,8 +40,8 @@ Detail lengkap ada di `tasks/todo.md`.
 - [ ] Checkpoint A: situs tampil identik, tapi datanya dari database
 - [x] Task 12: Login admin
 - [x] Task 13: Penyimpanan dan penyajian file
-- [ ] Task 14: Admin profil, link sosial, CV, gambar OG
-- [ ] Checkpoint B: login → ubah email → langsung terlihat di beranda
+- [x] Task 14: Admin profil, link sosial, CV, gambar OG
+- [x] Checkpoint B: login → ubah email → langsung terlihat di beranda
 - [ ] Task 15: Admin proyek (tambah/ubah/hapus/urutkan + gambar)
 - [ ] Task 16: Admin pengalaman dan skill
 - [ ] Checkpoint C: semua konten bisa dikelola lewat web
