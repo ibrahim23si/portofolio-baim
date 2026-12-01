@@ -1,0 +1,17 @@
+@page "/admin/proyek/{id:int}/hapus"
+@model Portofolio.Pages.Admin.Proyek.DeleteModel
+@{
+    ViewData["Title"] = "Hapus proyek";
+}
+<a asp-page="/Admin/Proyek/Index" class="text-sm text-muted hover:text-fg">← Semua proyek</a>
+<div class="mt-4 max-w-xl rounded-lg border border-accent/40 bg-card p-6">
+    <h1 class="text-xl font-bold">Hapus "@Model.Project.Title"?</h1>
+    <p class="mt-3 text-muted">
+        Proyek ini@(Model.Project.ImageFileId is null ? "" : " beserta gambarnya") akan dihapus permanen dari situs.
+        Halaman <span class="font-mono text-fg">/projects/@Model.Project.Slug</span> tidak bisa dibuka lagi.
+    </p>
+    <form method="post" class="mt-6 flex items-center gap-4">
+        <button type="submit" class="@AdminUi.Primary">Ya, hapus</button>
+        <a asp-page="/Admin/Proyek/Edit" asp-route-id="@Model.Id" class="text-sm text-muted hover:text-fg">Batal</a>
+    </form>
+</div>

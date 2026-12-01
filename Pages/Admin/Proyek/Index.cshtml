@@ -1,0 +1,60 @@
+@page "/admin/proyek"
+@model Portofolio.Pages.Admin.Proyek.IndexModel
+@{
+    ViewData["Title"] = "Proyek";
+}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold">Proyek</h1>
+        <p class="mt-1 text-muted">Urutan di sini = urutan di situs. Proyek pertama jadi kartu terdepan di laci Hero.</p>
+    </div>
+    <a asp-page="/Admin/Proyek/Edit" class="@AdminUi.Primary">+ Tambah proyek</a>
+</div>
+
+@if (Model.Flash is not null)
+{
+    <p class="mt-6 rounded-md border border-line bg-card px-4 py-3 text-sm" role="status">✓ @Model.Flash</p>
+}
+
+@if (Model.Projects.Count == 0)
+{
+    <p class="mt-8 rounded-lg border border-line bg-card p-6 text-muted">Belum ada proyek. Klik "+ Tambah proyek" untuk memulai.</p>
+}
+else
+{
+    <ol class="mt-8 space-y-3">
+        @for (var i = 0; i < Model.Projects.Count; i++)
+        {
+            var p = Model.Projects[i];
+            <li class="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-card p-3 sm:flex-nowrap">
+                <span class="w-6 shrink-0 text-center font-mono text-sm text-muted">@(i + 1)</span>
+                @if (p.ImageFileId is { } img)
+                {
+                    <img src="/files/@img.ToString("N")" alt="" width="96" height="54" class="aspect-video w-24 shrink-0 rounded border border-line object-cover" />
+                }
+                else
+                {
+                    <span class="flex aspect-video w-24 shrink-0 items-center justify-center rounded border border-dashed border-line text-xs text-muted">tanpa gambar</span>
+                }
+                <div class="min-w-0 flex-1">
+                    <a asp-page="/Admin/Proyek/Edit" asp-route-id="@p.Id" class="font-semibold hover:text-accent">@p.Title</a>
+                    <p class="truncate font-mono text-xs text-muted">/projects/@p.Slug</p>
+                    @if (p.HasTodo)
+                    {
+                        <p class="mt-1 text-xs text-accent">Masih ada teks "TODO"</p>
+                    }
+                </div>
+                <div class="flex shrink-0 items-center gap-1 text-sm">
+                    <form method="post" asp-page-handler="Move" asp-route-id="@p.Id" asp-route-dir="up">
+                        <button type="submit" class="rounded px-2 py-1 text-muted hover:text-fg disabled:opacity-30" aria-label="Naikkan @p.Title" disabled="@(i == 0)">↑</button>
+                    </form>
+                    <form method="post" asp-page-handler="Move" asp-route-id="@p.Id" asp-route-dir="down">
+                        <button type="submit" class="rounded px-2 py-1 text-muted hover:text-fg disabled:opacity-30" aria-label="Turunkan @p.Title" disabled="@(i == Model.Projects.Count - 1)">↓</button>
+                    </form>
+                    <a asp-page="/Admin/Proyek/Edit" asp-route-id="@p.Id" class="ml-2 rounded px-2 py-1 text-muted hover:text-fg">Ubah</a>
+                    <a asp-page="/Admin/Proyek/Delete" asp-route-id="@p.Id" class="rounded px-2 py-1 text-muted hover:text-accent">Hapus</a>
+                </div>
+            </li>
+        }
+    </ol>
+}
