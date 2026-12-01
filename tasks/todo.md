@@ -328,7 +328,7 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ## Fase 4: Rilis
 
-## Task 9: Deploy ke Render + Neon *(butuh akun Baim)*
+## Task 9: Deploy *(DITUNDA — Render butuh kartu kredit; lihat plan.md)*
 
 **Deskripsi:** Docker dan repo GitHub sudah siap. Buat project Neon (region Singapore), tambahkan variabel lingkungan di Render (`ConnectionStrings__Default`, `Admin__Username`, `Admin__PasswordHash`, `Site__Url`; dideklarasikan di `render.yaml` dengan `sync: false`), deploy lewat Blueprint, lalu cek produksi.
 
@@ -350,7 +350,7 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ## Task 8: Isi konten asli lewat panel admin *(dilakukan Baim, dibantu)*
 
-**Deskripsi:** Isi email, link sosial, deskripsi proyek, pengalaman, CV, dan gambar proyek lewat `/admin` di situs produksi. Tidak ada perubahan kode.
+**Deskripsi:** Isi email, link sosial, deskripsi proyek, pengalaman, CV, dan gambar proyek lewat `/admin` **di laptop** (database lokal). Saat deploy, database lokal dipindah ke produksi dengan `pg_dump`. Tidak ada perubahan kode.
 
 **Kriteria penerimaan:**
 - [ ] Tidak ada teks `TODO` yang tampil di situs
@@ -360,7 +360,7 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 **Verifikasi:**
 - [ ] Manual: klik setiap link sosial dan link proyek di situs produksi
 
-**Dependensi:** Task 9 · **File:** tidak ada (data di Neon) · **Ukuran:** S
+**Dependensi:** Checkpoint C · **File:** tidak ada (data di Postgres lokal, nanti dipindah) · **Ukuran:** S
 
 ---
 

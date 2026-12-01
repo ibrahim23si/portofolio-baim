@@ -47,8 +47,8 @@ Detail lengkap ada di `tasks/todo.md`.
 - [x] Checkpoint C: semua konten bisa dikelola lewat web
 
 ### Fase 4: Rilis
-- [ ] Task 9: Deploy ke Render + Neon (Docker sudah siap; tinggal database dan variabel lingkungan)
-- [ ] Task 8: Isi konten asli lewat panel admin *(dilakukan Baim, dibantu)*
+- [ ] Task 8: Isi konten asli lewat panel admin, **di laptop dulu** *(dilakukan Baim, dibantu)*
+- [ ] Task 9: Deploy *(DITUNDA: Render butuh kartu kredit. Kandidat tanpa kartu: Azure for Students + Neon. Konten lokal dipindah ke produksi dengan pg_dump.)*
 - [ ] Checkpoint: situs live, konten asli, bisa diperbarui lewat web
 
 ## Risiko dan Mitigasi
@@ -62,6 +62,9 @@ Detail lengkap ada di `tasks/todo.md`.
 | Data hilang karena salah hapus | Sedang | Hapus selalu lewat halaman konfirmasi. Neon menyimpan riwayat (point-in-time restore 24 jam di paket gratis). |
 | Query per request membuat halaman lambat | Rendah | Datanya kecil (puluhan baris). Kalau perlu, ditambah cache di memori yang dibersihkan setiap admin menyimpan. |
 | Test butuh Docker berjalan | Rendah | Testcontainers menyalakan container otomatis; kebutuhan ini dicatat di CLAUDE.md. |
+
+## Keputusan dari Baim (2 Des 2026)
+- Deploy ditunda karena Render meminta kartu kredit. Konten diisi lokal dulu (Task 8); saat hosting tersedia, database lokal (termasuk file) dipindah ke produksi dengan `pg_dump`/`psql`. Kandidat hosting tanpa kartu: Azure for Students (email kampus) + Neon; syarat dicek ulang saat itu.
 
 ## Keputusan dari Baim (1 Des 2026)
 - Figur laci mengikuti jumlah proyek (Task 11b), "dibuat sebagus mungkin": judul proyek di caption, klik kartu membuka detail.
