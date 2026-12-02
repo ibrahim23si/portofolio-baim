@@ -48,7 +48,7 @@ Detail lengkap ada di `tasks/todo.md`.
 
 ### Fase 5: Tampilan, foto, dan gambar pintar (dikerjakan sebelum rilis)
 - [x] Task 17: Spike — hapus latar gambar di browser → **lanjut dengan ormbg (uint8, WASM)**, lihat "Hasil Task 17"
-- [ ] Task 18: Pipeline gambar di server (putar otomatis, buang metadata/GPS, potong sesuai titik fokus, kecilkan, kompres)
+- [x] Task 18: Pipeline gambar di server (putar otomatis, buang metadata/GPS, potong sesuai titik fokus, kecilkan, kompres)
 - [ ] Task 19: Admin gambar — klik titik fokus, pratinjau potongan, opsi "Hapus latar" (proyek & gambar pratinjau link)
 - [ ] Checkpoint D: upload gambar → otomatis rapi di kartu, halaman detail, dan pratinjau link
 - [ ] Task 20: Foto profil (baru) — upload + hapus latar, tampil di bagian Tentang

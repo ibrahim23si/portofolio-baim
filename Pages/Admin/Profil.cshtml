@@ -152,7 +152,7 @@
                     <p class="mt-2 text-sm text-muted">Memakai gambar bawaan.</p>
                 }
                 <input id="OgUpload" name="OgUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-max-bytes="@FileStore.MaxImageBytes" class="@AdminUi.File mt-3" />
-                <span class="@AdminUi.Hint">Muncul saat link situs dibagikan (WhatsApp, LinkedIn). Ideal 1200×630; @FileStore.Describe(FileKind.Image).</span>
+                <span class="@AdminUi.Hint">Muncul saat link situs dibagikan (WhatsApp, LinkedIn). Otomatis dipotong ke 1200×630 dan dikompres; data lokasi (GPS) di foto dibuang. @FileStore.Describe(FileKind.Image).</span>
                 <span data-file-error class="@AdminUi.Error"></span>
                 <span asp-validation-for="OgUpload" class="@AdminUi.Error"></span>
             </div>

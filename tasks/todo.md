@@ -345,14 +345,14 @@ Mulai fase ini proyek punya test otomatis: `dotnet test` (butuh Docker berjalan 
 
 ---
 
-## Task 18: Pipeline gambar di server
+## Task 18: Pipeline gambar di server ✅
 
 **Deskripsi:** ImageSharp: dekode ulang setiap upload gambar, putar sesuai EXIF, buang semua metadata, potong ke rasio tujuan di sekitar titik fokus (0–1, default tengah), kecilkan, kompres (WebP untuk situs, JPEG untuk pratinjau link; latar transparan diratakan ke warna tema untuk JPEG). Simpan file asli + turunan; entitas menyimpan titik fokus. Migrasi database. Gambar lama tetap tampil.
 
 **Kriteria penerimaan:**
-- [ ] Gambar proyek tersimpan 1600×900 (16:9) dan gambar pratinjau 1200×630, apa pun ukuran aslinya, tanpa gepeng
-- [ ] Metadata EXIF (termasuk GPS) tidak ada di file turunan
-- [ ] Gambar transparan tetap transparan di WebP; diratakan ke latar di JPEG
+- [x] Gambar proyek tersimpan 1600×900 (16:9) dan gambar pratinjau 1200×630, apa pun ukuran aslinya, tanpa gepeng
+- [x] Metadata EXIF (termasuk GPS) tidak ada di file turunan
+- [x] Gambar transparan tetap transparan di WebP; diratakan ke latar di JPEG
 
 **Verifikasi:**
 - [ ] Test: ukuran/rasio turunan, titik fokus memengaruhi potongan, EXIF hilang, file rusak ditolak

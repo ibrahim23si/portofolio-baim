@@ -29,6 +29,9 @@ public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(opti
             e.Property(x => x.Email).HasMaxLength(254);
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.CvFileId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.OgImageFileId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.OgImageMasterId).OnDelete(DeleteBehavior.SetNull);
+            e.Property(x => x.OgFocusX).HasDefaultValue(0.5f);
+            e.Property(x => x.OgFocusY).HasDefaultValue(0.5f);
         });
 
         b.Entity<SocialLink>(e =>
@@ -54,6 +57,9 @@ public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(opti
             e.Property(x => x.DemoUrl).HasMaxLength(500);
             e.Property(x => x.RepoUrl).HasMaxLength(500);
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.ImageFileId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.ImageMasterId).OnDelete(DeleteBehavior.SetNull);
+            e.Property(x => x.ImageFocusX).HasDefaultValue(0.5f);
+            e.Property(x => x.ImageFocusY).HasDefaultValue(0.5f);
         });
 
         b.Entity<Experience>(e =>

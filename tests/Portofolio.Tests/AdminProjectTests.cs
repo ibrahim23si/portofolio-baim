@@ -7,7 +7,7 @@ namespace Portofolio.Tests;
 /// <summary>/admin/proyek (Task 15).</summary>
 public sealed class AdminProjectTests(PostgresFixture pg) : AppTest(pg)
 {
-    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];
+    private static readonly byte[] Png = TestImages.Png(1200, 800);
 
     private static List<(string, string)> ProjectForm(string token, params (string Key, string Value)[] overrides)
     {
@@ -138,7 +138,7 @@ public sealed class AdminProjectTests(PostgresFixture pg) : AppTest(pg)
         var second = await App.WithDbAsync(db => db.Projects.Where(p => p.Id == id).Select(p => p.ImageFileId).SingleAsync());
 
         Assert.NotEqual(first, second);
-        Assert.Equal(1, await App.WithDbAsync(db => db.Files.CountAsync()));
+        Assert.Equal(2, await App.WithDbAsync(db => db.Files.CountAsync())); // master + versi tampil baru; yang lama terhapus
         Assert.Equal(["koperasi-merah-putih", "aplikasi-kotlin", "dashboard-bi"], await Slugs()); // urutan tidak berubah saat ubah
         Assert.Contains("Dashboard Penjualan", await App.CreateClient().GetStringAsync("/projects/dashboard-bi"));
 
@@ -146,6 +146,40 @@ public sealed class AdminProjectTests(PostgresFixture pg) : AppTest(pg)
         await browser.PostAsync(path, Forms.Multipart([.. ProjectForm(token, ("Input.Slug", "dashboard-bi")), ("RemoveImage", "true")]));
         Assert.Null(await App.WithDbAsync(db => db.Projects.Where(p => p.Id == id).Select(p => p.ImageFileId).SingleAsync()));
         Assert.Equal(0, await App.WithDbAsync(db => db.Files.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Uploaded_photo_is_processed_into_master_and_1600x900_webp_without_metadata()
+    {
+        var id = await App.WithDbAsync(db => db.Projects.Where(p => p.Slug == "dashboard-bi").Select(p => p.Id).SingleAsync());
+        var path = $"/admin/proyek/{id}";
+        var (browser, token) = await Open(path);
+
+        await browser.PostAsync(path, Forms.Multipart(ProjectForm(token, ("Input.Slug", "dashboard-bi")),
+            ("ImageUpload", "foto-hp.png", TestImages.Png(4000, 3000))));
+        var (displayId, masterId) = await App.WithDbAsync(async db =>
+        {
+            var p = await db.Projects.SingleAsync(x => x.Id == id);
+            return (p.ImageFileId, p.ImageMasterId);
+        });
+
+        Assert.NotNull(masterId);
+        var res = await App.CreateClient().GetAsync($"/files/{displayId:N}");
+        Assert.Equal("image/webp", res.Content.Headers.ContentType!.MediaType);
+        var info = SixLabors.ImageSharp.Image.Identify(await res.Content.ReadAsByteArrayAsync());
+        Assert.Equal((1600, 900), (info.Width, info.Height));
+
+        token = Forms.Token(await browser.GetStringAsync(path));
+        await browser.PostAsync(path, Forms.Multipart(ProjectForm(token, ("Input.Slug", "dashboard-bi")),
+            ("ImageUpload", "dengan-gps.jpg", TestImages.JpegWithGpsAndRotation())));
+        var stored = await App.WithDbAsync(async db =>
+        {
+            var p = await db.Projects.SingleAsync(x => x.Id == id);
+            return await db.Files.Where(f => f.Id == p.ImageFileId || f.Id == p.ImageMasterId).Select(f => f.Content).ToListAsync();
+        });
+        Assert.Equal(2, stored.Count);
+        Assert.All(stored, bytes => Assert.Null(SixLabors.ImageSharp.Image.Identify(bytes).Metadata.ExifProfile));
+        Assert.Equal(2, await App.WithDbAsync(db => db.Files.CountAsync())); // file dari upload pertama sudah terhapus
     }
 
     [Fact]
