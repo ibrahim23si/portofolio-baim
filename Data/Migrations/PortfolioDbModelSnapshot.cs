@@ -104,6 +104,19 @@ namespace Portofolio.Data.Migrations
                     b.Property<Guid?>("ImageFileId")
                         .HasColumnType("uuid");
 
+                    b.Property<float>("ImageFocusX")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0.5f);
+
+                    b.Property<float>("ImageFocusY")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0.5f);
+
+                    b.Property<Guid?>("ImageMasterId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("RepoUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -131,6 +144,8 @@ namespace Portofolio.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ImageFileId");
+
+                    b.HasIndex("ImageMasterId");
 
                     b.HasIndex("Slug")
                         .IsUnique();
@@ -170,7 +185,20 @@ namespace Portofolio.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<float>("OgFocusX")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0.5f);
+
+                    b.Property<float>("OgFocusY")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0.5f);
+
                     b.Property<Guid?>("OgImageFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("OgImageMasterId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Role")
@@ -191,6 +219,8 @@ namespace Portofolio.Data.Migrations
                     b.HasIndex("CvFileId");
 
                     b.HasIndex("OgImageFileId");
+
+                    b.HasIndex("OgImageMasterId");
 
                     b.ToTable("site_profile", null, t =>
                         {
@@ -286,6 +316,11 @@ namespace Portofolio.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ImageFileId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Portofolio.Data.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("ImageMasterId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Portofolio.Data.SiteProfile", b =>
@@ -298,6 +333,11 @@ namespace Portofolio.Data.Migrations
                     b.HasOne("Portofolio.Data.StoredFile", null)
                         .WithMany()
                         .HasForeignKey("OgImageFileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Portofolio.Data.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("OgImageMasterId")
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 #pragma warning restore 612, 618

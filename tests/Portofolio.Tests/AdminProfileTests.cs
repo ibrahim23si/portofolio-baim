@@ -7,7 +7,7 @@ namespace Portofolio.Tests;
 public sealed class AdminProfileTests(PostgresFixture pg) : AppTest(pg)
 {
     private static readonly byte[] Pdf = [.. "%PDF-1.7\n1 0 obj\n"u8];
-    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];
+    private static readonly byte[] Png = TestImages.Png(1200, 800);
 
     /// <summary>Isi form yang valid (sama dengan data seed), bisa ditimpa per field.</summary>
     private static List<(string, string)> ValidForm(string token, params (string Key, string Value)[] overrides)

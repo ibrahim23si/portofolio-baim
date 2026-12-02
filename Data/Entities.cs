@@ -16,7 +16,11 @@ public class SiteProfile
     public List<string> About { get; set; } = [];
     public string Email { get; set; } = "";
     public Guid? CvFileId { get; set; }
+    /// <summary>Gambar pratinjau link: versi tampil (1200×630), master (sumber), titik fokus 0–1.</summary>
     public Guid? OgImageFileId { get; set; }
+    public Guid? OgImageMasterId { get; set; }
+    public float OgFocusX { get; set; } = 0.5f;
+    public float OgFocusY { get; set; } = 0.5f;
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
@@ -49,7 +53,11 @@ public class Project : ISortable
     public List<string> Details { get; set; } = [];
     public string? DemoUrl { get; set; }
     public string? RepoUrl { get; set; }
+    /// <summary>Gambar proyek: versi tampil (1600×900), master (sumber), titik fokus 0–1.</summary>
     public Guid? ImageFileId { get; set; }
+    public Guid? ImageMasterId { get; set; }
+    public float ImageFocusX { get; set; } = 0.5f;
+    public float ImageFocusY { get; set; } = 0.5f;
     public int SortOrder { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

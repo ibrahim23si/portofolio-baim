@@ -113,7 +113,7 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
 
         var slug = await ResolveSlugAsync(project?.Id, ct);
 
-        var image = await files.AddAsync(ImageUpload, FileKind.Image, ct);
+        var image = await files.AddImageAsync(ImageUpload, ImageUsage.ProjectCard, ct: ct);
         if (image.Error is not null) ModelState.AddModelError(nameof(ImageUpload), image.Error);
 
         if (!ModelState.IsValid)
@@ -141,10 +141,13 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
         project.DemoUrl = Blank(Input.DemoUrl);
         project.RepoUrl = Blank(Input.RepoUrl);
         project.UpdatedAt = now;
-        if (image.File is not null || RemoveImage)
+        if (image.Display is not null || RemoveImage)
         {
             await files.RemoveAsync(project.ImageFileId, ct);
-            project.ImageFileId = image.File?.Id;
+            await files.RemoveAsync(project.ImageMasterId, ct);
+            project.ImageFileId = image.Display?.Id;
+            project.ImageMasterId = image.Master?.Id;
+            project.ImageFocusX = project.ImageFocusY = 0.5f;
         }
 
         try

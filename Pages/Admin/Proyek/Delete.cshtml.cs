@@ -28,6 +28,7 @@ public sealed class DeleteModel(PortfolioDb db, FileStore files) : PageModel
         if (p is null) return NotFound();
 
         await files.RemoveAsync(p.ImageFileId, ct);
+        await files.RemoveAsync(p.ImageMasterId, ct);
         db.Projects.Remove(p);
         var rest = await db.Projects.Where(x => x.Id != Id).OrderBy(x => x.SortOrder).ThenBy(x => x.Id).ToListAsync(ct);
         Ordering.Renumber(rest);

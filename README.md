@@ -53,3 +53,8 @@ Konten disimpan di database PostgreSQL dan (setelah panel admin selesai) diubah 
 
 Setiap `git push` ke `main` memicu deploy ulang otomatis. Paket gratis Render tidur setelah ~15 menit sepi; kunjungan pertama sesudahnya butuh ~30–60 detik.
 
+## Lisensi pihak ketiga
+
+- **SixLabors.ImageSharp** (pengolahan gambar): Six Labors Split License. Gratis dengan syarat Apache-2.0 untuk perorangan/usaha dengan omzet < 1 juta USD per tahun (atau software open source). Periksa ulang jika dipakai untuk usaha yang lebih besar.
+- **Transformers.js** (Apache-2.0) dan model **ormbg** (`onnx-community/ormbg-ONNX`, Apache-2.0): penghapus latar di browser admin (Fase 5).
+

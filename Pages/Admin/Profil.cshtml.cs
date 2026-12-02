@@ -107,7 +107,7 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         // File divalidasi terakhir, setelah semua field lain, supaya error file tidak menutupi error lain.
         var cv = await files.AddAsync(CvUpload, FileKind.Pdf, ct);
         if (cv.Error is not null) ModelState.AddModelError(nameof(CvUpload), cv.Error);
-        var og = await files.AddAsync(OgUpload, FileKind.Image, ct);
+        var og = await files.AddImageAsync(OgUpload, ImageUsage.OgImage, ct: ct);
         if (og.Error is not null) ModelState.AddModelError(nameof(OgUpload), og.Error);
 
         if (!ModelState.IsValid)
@@ -131,10 +131,13 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
             await files.RemoveAsync(profile.CvFileId, ct);
             profile.CvFileId = cv.File?.Id;
         }
-        if (og.File is not null || RemoveOg)
+        if (og.Display is not null || RemoveOg)
         {
             await files.RemoveAsync(profile.OgImageFileId, ct);
-            profile.OgImageFileId = og.File?.Id;
+            await files.RemoveAsync(profile.OgImageMasterId, ct);
+            profile.OgImageFileId = og.Display?.Id;
+            profile.OgImageMasterId = og.Master?.Id;
+            profile.OgFocusX = profile.OgFocusY = 0.5f;
         }
 
         db.SocialLinks.RemoveRange(await db.SocialLinks.ToListAsync(ct));

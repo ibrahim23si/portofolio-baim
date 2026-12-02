@@ -84,7 +84,7 @@
             <p class="mt-2 text-sm text-muted">Belum ada gambar; kartu proyek tampil tanpa gambar.</p>
         }
         <input id="ImageUpload" name="ImageUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-max-bytes="@FileStore.MaxImageBytes" class="@AdminUi.File mt-3" />
-        <span class="@AdminUi.Hint">Tangkapan layar atau foto proyek, rasio 16:9 (mis. 1600×900); @FileStore.Describe(FileKind.Image).</span>
+        <span class="@AdminUi.Hint">Tangkapan layar atau foto proyek. Otomatis dipotong ke 16:9 (1600×900) dan dikompres; data lokasi (GPS) di foto dibuang. @FileStore.Describe(FileKind.Image).</span>
         <span data-file-error class="@AdminUi.Error"></span>
         <span asp-validation-for="ImageUpload" class="@AdminUi.Error"></span>
     </section>
