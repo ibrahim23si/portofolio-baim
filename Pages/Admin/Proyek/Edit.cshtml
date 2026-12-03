@@ -73,20 +73,7 @@
     </section>
 
     <section class="@AdminUi.Section">
-        <label for="ImageUpload" class="@AdminUi.Label">Gambar proyek</label>
-        @if (Model.CurrentImageId is { } img)
-        {
-            <img src="/files/@img.ToString("N")" alt="Gambar proyek saat ini" width="1600" height="900" class="mt-2 aspect-video w-full max-w-md rounded-md border border-line object-cover" />
-            <label class="mt-2 flex items-center gap-2 text-sm text-muted"><input type="checkbox" asp-for="RemoveImage" /> Hapus gambar</label>
-        }
-        else
-        {
-            <p class="mt-2 text-sm text-muted">Belum ada gambar; kartu proyek tampil tanpa gambar.</p>
-        }
-        <input id="ImageUpload" name="ImageUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-max-bytes="@FileStore.MaxImageBytes" class="@AdminUi.File mt-3" />
-        <span class="@AdminUi.Hint">Tangkapan layar atau foto proyek. Otomatis dipotong ke 16:9 (1600×900) dan dikompres; data lokasi (GPS) di foto dibuang. @FileStore.Describe(FileKind.Image).</span>
-        <span data-file-error class="@AdminUi.Error"></span>
-        <span asp-validation-for="ImageUpload" class="@AdminUi.Error"></span>
+        <partial name="_ImageField" model="Model.ImageField" />
     </section>
 
     <div class="flex items-center gap-4">
@@ -100,3 +87,4 @@
 </form>
 
 <script src="~/js/admin.js" asp-append-version="true" defer></script>
+<script src="~/js/image-editor.js" asp-append-version="true" defer></script>

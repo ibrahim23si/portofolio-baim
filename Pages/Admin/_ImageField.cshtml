@@ -1,0 +1,60 @@
+@model Portofolio.Pages.Admin.ImageField
+@using System.Globalization
+@using Portofolio.Files
+@*
+    Field gambar admin: gambar saat ini + hapus, upload, titik fokus (hidden), dan editor (wwwroot/js/image-editor.js).
+    Tanpa JS: upload biasa, titik fokus tersimpan tetap dipakai. Halaman pemakai memuat image-editor.js sekali.
+*@
+@{
+    var (w, h) = ImagePipeline.TargetSize(Model.Usage);
+    var ratio = (w / (double)h).ToString("0.0000", CultureInfo.InvariantCulture);
+    var aspect = Model.Usage switch
+    {
+        ImageUsage.ProjectCard => "aspect-video",
+        ImageUsage.OgImage => "aspect-[1200/630]",
+        _ => "aspect-[4/5]",
+    };
+    var upload = Model.Prefix + "Upload";
+    var error = ViewData.ModelState.TryGetValue(upload, out var state) && state.Errors.Count > 0 ? state.Errors[0].ErrorMessage : null;
+    string? master = Model.Current.MasterId is { } m ? $"/files/{m:N}" : null;
+}
+<div data-image-editor data-ratio="@ratio" data-master="@master">
+    <label for="@upload" class="@AdminUi.Label">@Model.Label</label>
+    <div data-current>
+        @if (Model.Current.DisplayId is { } id)
+        {
+            <img src="/files/@id.ToString("N")" alt="@Model.Label saat ini" width="@w" height="@h" class="@aspect mt-2 w-full max-w-md rounded-md border border-line object-cover" />
+            <label class="mt-2 flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="Remove@(Model.Prefix)" value="true" checked="@Model.RemoveChecked" data-remove-current /> @Model.RemoveLabel</label>
+        }
+        else
+        {
+            if (Model.FallbackSrc is { } src)
+            {
+                <img src="@src" alt="@Model.Label bawaan" width="@w" height="@h" class="@aspect mt-2 w-full max-w-md rounded-md border border-line object-cover opacity-70" />
+            }
+            <p class="mt-2 text-sm text-muted">@Model.EmptyText</p>
+        }
+    </div>
+    <input id="@upload" name="@upload" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-max-bytes="@FileStore.MaxImageBytes" class="@AdminUi.File mt-3" />
+    <input type="hidden" name="@(Model.Prefix)FocusX" value="@Model.FocusX" data-focus-x />
+    <input type="hidden" name="@(Model.Prefix)FocusY" value="@Model.FocusY" data-focus-y />
+    <span class="@AdminUi.Hint">@Model.Hint</span>
+    <span data-file-error class="@AdminUi.Error"></span>
+    @if (error is not null)
+    {
+        <span class="@AdminUi.Error">@error</span>
+    }
+
+    <div data-editor class="mt-5" hidden>
+        <p class="text-sm font-medium">Titik fokus</p>
+        <p class="@AdminUi.Hint">Klik (atau geser) ke bagian terpenting gambar, atau pakai tombol panah. Area terang di dalam bingkai = yang tampil di situs (@w×@h).</p>
+        <div data-stage tabindex="0" role="group" class="relative mt-2 inline-block max-w-full cursor-crosshair touch-none select-none overflow-hidden rounded-md border border-line bg-checker outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <img data-preview alt="Pratinjau gambar dengan bingkai potongan" draggable="false" class="block max-h-96 max-w-full" />
+            <div data-frame class="pointer-events-none absolute border-2 border-white/90 shadow-[0_0_0_9999px_rgb(0_0_0/0.55)]"></div>
+            <div data-dot class="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent"></div>
+        </div>
+        <label class="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" data-remove-bg /> Hapus latar</label>
+        <span class="@AdminUi.Hint">Diproses di browser ini; gambar tidak dikirim ke layanan lain. Pertama kali mengunduh model ±44 MB, lalu ±5–10 detik per gambar. Cocok untuk foto orang atau produk, tidak untuk screenshot. Periksa hasilnya sebelum menyimpan.</span>
+        <p data-status class="mt-2 text-sm text-muted" role="status" aria-live="polite"></p>
+    </div>
+</div>

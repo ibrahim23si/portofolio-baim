@@ -19,10 +19,15 @@ builder.Services.AddRazorPages(o =>
     // Semua halaman di /Admin butuh login, kecuali halaman login itu sendiri.
     o.Conventions.AuthorizeFolder("/Admin");
     o.Conventions.AllowAnonymousToPage("/Admin/Login");
-    // Satu halaman form untuk tambah (/admin/proyek/baru) dan ubah (/admin/proyek/{id}).
-    o.Conventions.AddPageRoute("/Admin/Proyek/Edit", "admin/proyek/baru");
-    o.Conventions.AddPageRoute("/Admin/Pengalaman/Edit", "admin/pengalaman/baru");
-    o.Conventions.AddPageRoute("/Admin/Skill/Edit", "admin/skill/baru");
+    // Satu halaman form untuk tambah (/admin/proyek/baru) dan ubah (/admin/proyek/{id}). Rute "baru" diberi Order 1 agar
+    // link dengan id memakai /admin/proyek/{id}, bukan /admin/proyek/baru?id=…; link tanpa id tetap ke /baru.
+    foreach (var section in new[] { "Proyek", "Pengalaman", "Skill" })
+    {
+        o.Conventions.AddPageRouteModelConvention($"/Admin/{section}/Edit", model => model.Selectors.Add(new()
+        {
+            AttributeRouteModel = new() { Template = $"admin/{section.ToLowerInvariant()}/baru", Order = 1 },
+        }));
+    }
 });
 builder.Services.AddDbContext<PortfolioDb>((sp, o) =>
     o.UseNpgsql(ConnectionString.Resolve(sp.GetRequiredService<IConfiguration>())));

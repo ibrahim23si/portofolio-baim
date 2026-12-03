@@ -3,6 +3,14 @@ namespace Portofolio.Pages.Admin;
 /// <summary>Model untuk partial _RowActions: tombol ↑/↓ (handler Move di halaman daftar), Ubah, Hapus.</summary>
 public sealed record RowActions(int Id, string Title, int Index, int Count, string EditPage, string DeletePage);
 
+/// <summary>
+/// Model untuk partial _ImageField (gambar + editor titik fokus/hapus latar). Nama field form diturunkan dari
+/// <see cref="Prefix"/>: <c>{Prefix}Upload</c>, <c>Remove{Prefix}</c>, <c>{Prefix}FocusX</c>, <c>{Prefix}FocusY</c>.
+/// </summary>
+public sealed record ImageField(
+    string Prefix, string Label, Portofolio.Files.ImageUsage Usage, Portofolio.Files.ImageSlot Current,
+    string? FocusX, string? FocusY, bool RemoveChecked, string RemoveLabel, string EmptyText, string? FallbackSrc, string Hint);
+
 /// <summary>Kelas Tailwind bersama untuk form admin (dipindai Tailwind karena ada di folder Pages).</summary>
 public static class AdminUi
 {

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Portofolio.Data;
@@ -27,6 +28,31 @@ public sealed record ImageUploadResult(StoredFile? Master, StoredFile? Display, 
 {
     public bool Ok => Display is not null;
 }
+
+/// <summary>Gambar yang dipakai sebuah entitas: versi tampil, master (sumber), dan titik fokus (0–1).</summary>
+public sealed record ImageSlot(Guid? DisplayId, Guid? MasterId, float FocusX, float FocusY)
+{
+    public static readonly ImageSlot Empty = new(null, null, 0.5f, 0.5f);
+
+    /// <summary>
+    /// Titik fokus dari form (teks "0.25", selalu titik desimal, apa pun culture server). Dijepit ke 0–1.
+    /// Null jika salah satu kosong atau tidak bisa dibaca: dianggap tidak berubah.
+    /// </summary>
+    public static (float X, float Y)? ParseFocus(string? x, string? y)
+    {
+        static float? One(string? s) =>
+            float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && float.IsFinite(v)
+                ? MathF.Round(Math.Clamp(v, 0f, 1f), 4)
+                : null;
+        return One(x) is { } fx && One(y) is { } fy ? (fx, fy) : null;
+    }
+
+    /// <summary>Titik fokus untuk field form ("0.25").</summary>
+    public static string FormatFocus(float v) => v.ToString("0.####", CultureInfo.InvariantCulture);
+}
+
+/// <summary>Hasil <see cref="FileStore.UpdateImageAsync"/>: gambar yang harus disimpan di entitas, atau pesan error.</summary>
+public sealed record ImageUpdate(ImageSlot Slot, string? Error);
 
 /// <summary>
 /// Validasi dan simpan upload ke tabel <c>files</c>. Tipe file ditentukan dari isi (signature byte),
@@ -126,6 +152,45 @@ public sealed partial class FileStore(PortfolioDb db, TimeProvider clock)
         var file = NewFile(Path.ChangeExtension(name, display.Extension), display.ContentType, display.Bytes);
         db.Files.Add(file);
         return file;
+    }
+
+    /// <summary>
+    /// Satu langkah untuk field gambar di form admin: upload baru (dengan titik fokus), hapus, atau titik fokus baru untuk
+    /// gambar yang sudah ada (dipotong ulang dari master, tanpa upload ulang). File lama ditandai untuk dihapus. Seperti
+    /// method lain, belum disimpan; jika form ditolak, pemanggil membuang perubahan dengan ChangeTracker.Clear().
+    /// </summary>
+    public async Task<ImageUpdate> UpdateImageAsync(
+        ImageSlot current, IFormFile? upload, bool remove, (float X, float Y)? focus, ImageUsage usage, CancellationToken ct = default)
+    {
+        if (upload is not null)
+        {
+            var (x, y) = focus ?? (0.5f, 0.5f);
+            var added = await AddImageAsync(upload, usage, x, y, ct);
+            if (added.Error is not null)
+            {
+                return new(current, added.Error);
+            }
+            await RemoveAsync(current.DisplayId, ct);
+            await RemoveAsync(current.MasterId, ct);
+            return new(new(added.Display!.Id, added.Master!.Id, x, y), null);
+        }
+
+        if (remove)
+        {
+            await RemoveAsync(current.DisplayId, ct);
+            await RemoveAsync(current.MasterId, ct);
+            return new(ImageSlot.Empty, null);
+        }
+
+        if (focus is { } f && current.MasterId is not null
+            && (MathF.Abs(f.X - current.FocusX) > 0.0005f || MathF.Abs(f.Y - current.FocusY) > 0.0005f)
+            && await RecropAsync(current.MasterId, usage, f.X, f.Y, ct) is { } display)
+        {
+            await RemoveAsync(current.DisplayId, ct);
+            return new(current with { DisplayId = display.Id, FocusX = f.X, FocusY = f.Y }, null);
+        }
+
+        return new(current, null);
     }
 
     private StoredFile NewFile(string name, string contentType, byte[] bytes) => new()

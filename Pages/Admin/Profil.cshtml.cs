@@ -65,10 +65,19 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
     [BindProperty] public bool RemoveCv { get; set; }
     [BindProperty] public IFormFile? OgUpload { get; set; }
     [BindProperty] public bool RemoveOg { get; set; }
+    /// <summary>Titik fokus gambar pratinjau link (teks "0.25").</summary>
+    [BindProperty] public string? OgFocusX { get; set; }
+    [BindProperty] public string? OgFocusY { get; set; }
 
     public Guid? CurrentCvId { get; private set; }
     public string? CurrentCvName { get; private set; }
-    public Guid? CurrentOgId { get; private set; }
+    public ImageSlot CurrentOg { get; private set; } = ImageSlot.Empty;
+
+    /// <summary>Model untuk partial _ImageField.</summary>
+    public ImageField OgField => new(
+        "Og", "Gambar pratinjau link (Open Graph)", ImageUsage.OgImage, CurrentOg, OgFocusX, OgFocusY, RemoveOg,
+        "Hapus (kembali ke gambar bawaan)", "Memakai gambar bawaan.", "/og.png",
+        $"Muncul saat link situs dibagikan (WhatsApp, LinkedIn). Otomatis dipotong ke 1200×630 dan dikompres; data lokasi (GPS) di foto dibuang. {FileStore.Describe(FileKind.Image)}.");
 
     /// <summary>Pesan error untuk satu field baris link (kunci = posisi baris).</summary>
     public string? LinkError(int i, string field) =>
@@ -87,6 +96,7 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         Links = await db.SocialLinks.AsNoTracking().OrderBy(x => x.SortOrder).ThenBy(x => x.Id)
             .Select(x => new LinkInput { Label = x.Label, Href = x.Href }).ToListAsync(ct);
         await LoadFilesAsync(p, ct);
+        ResetOgFocus();
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
@@ -107,13 +117,14 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         // File divalidasi terakhir, setelah semua field lain, supaya error file tidak menutupi error lain.
         var cv = await files.AddAsync(CvUpload, FileKind.Pdf, ct);
         if (cv.Error is not null) ModelState.AddModelError(nameof(CvUpload), cv.Error);
-        var og = await files.AddImageAsync(OgUpload, ImageUsage.OgImage, ct: ct);
+        await LoadFilesAsync(profile, ct);
+        var og = await files.UpdateImageAsync(CurrentOg, OgUpload, RemoveOg, ImageSlot.ParseFocus(OgFocusX, OgFocusY), ImageUsage.OgImage, ct);
         if (og.Error is not null) ModelState.AddModelError(nameof(OgUpload), og.Error);
 
         if (!ModelState.IsValid)
         {
             db.ChangeTracker.Clear(); // buang file yang sempat ditambahkan
-            await LoadFilesAsync(profile, ct);
+            if (OgUpload is not null) ResetOgFocus(); // fokus tadi untuk gambar baru yang harus dipilih ulang
             return Page();
         }
 
@@ -131,14 +142,10 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
             await files.RemoveAsync(profile.CvFileId, ct);
             profile.CvFileId = cv.File?.Id;
         }
-        if (og.Display is not null || RemoveOg)
-        {
-            await files.RemoveAsync(profile.OgImageFileId, ct);
-            await files.RemoveAsync(profile.OgImageMasterId, ct);
-            profile.OgImageFileId = og.Display?.Id;
-            profile.OgImageMasterId = og.Master?.Id;
-            profile.OgFocusX = profile.OgFocusY = 0.5f;
-        }
+        profile.OgImageFileId = og.Slot.DisplayId;
+        profile.OgImageMasterId = og.Slot.MasterId;
+        profile.OgFocusX = og.Slot.FocusX;
+        profile.OgFocusY = og.Slot.FocusY;
 
         db.SocialLinks.RemoveRange(await db.SocialLinks.ToListAsync(ct));
         db.SocialLinks.AddRange(links.Select((l, i) => new SocialLink { Label = l.Label!.Trim(), Href = l.Href!.Trim(), SortOrder = i }));
@@ -184,10 +191,16 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         return kept;
     }
 
+    private void ResetOgFocus()
+    {
+        OgFocusX = ImageSlot.FormatFocus(CurrentOg.FocusX);
+        OgFocusY = ImageSlot.FormatFocus(CurrentOg.FocusY);
+    }
+
     private async Task LoadFilesAsync(SiteProfile p, CancellationToken ct)
     {
         CurrentCvId = p.CvFileId;
-        CurrentOgId = p.OgImageFileId;
+        CurrentOg = new(p.OgImageFileId, p.OgImageMasterId, p.OgFocusX, p.OgFocusY);
         CurrentCvName = p.CvFileId is { } id
             ? await db.Files.AsNoTracking().Where(f => f.Id == id).Select(f => f.FileName).SingleOrDefaultAsync(ct)
             : null;

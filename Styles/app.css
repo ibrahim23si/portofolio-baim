@@ -37,3 +37,8 @@ body { background: var(--color-bg); color: var(--color-fg); }
   --hairline-edge: #6a6f77;
   --hairline-mid: #454a52;
 }
+
+/* Latar kotak-kotak di editor gambar admin: memperlihatkan bagian transparan (mis. hasil "Hapus latar"). */
+@utility bg-checker {
+  background: repeating-conic-gradient(var(--color-line) 0 25%, var(--color-card) 0 50%) 50% / 16px 16px;
+}

@@ -139,23 +139,7 @@
                 <span data-file-error class="@AdminUi.Error"></span>
                 <span asp-validation-for="CvUpload" class="@AdminUi.Error"></span>
             </div>
-            <div>
-                <label for="OgUpload" class="@AdminUi.Label">Gambar pratinjau link (Open Graph)</label>
-                @if (Model.CurrentOgId is { } ogId)
-                {
-                    <img src="/files/@ogId.ToString("N")" alt="Gambar pratinjau saat ini" width="1200" height="630" class="mt-2 aspect-[1200/630] w-full rounded-md border border-line object-cover" />
-                    <label class="mt-2 flex items-center gap-2 text-sm text-muted"><input type="checkbox" asp-for="RemoveOg" /> Hapus (kembali ke gambar bawaan)</label>
-                }
-                else
-                {
-                    <img src="/og.png" alt="Gambar pratinjau bawaan" width="1200" height="630" class="mt-2 aspect-[1200/630] w-full rounded-md border border-line object-cover opacity-70" />
-                    <p class="mt-2 text-sm text-muted">Memakai gambar bawaan.</p>
-                }
-                <input id="OgUpload" name="OgUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-max-bytes="@FileStore.MaxImageBytes" class="@AdminUi.File mt-3" />
-                <span class="@AdminUi.Hint">Muncul saat link situs dibagikan (WhatsApp, LinkedIn). Otomatis dipotong ke 1200×630 dan dikompres; data lokasi (GPS) di foto dibuang. @FileStore.Describe(FileKind.Image).</span>
-                <span data-file-error class="@AdminUi.Error"></span>
-                <span asp-validation-for="OgUpload" class="@AdminUi.Error"></span>
-            </div>
+            <partial name="_ImageField" model="Model.OgField" />
         </div>
     </section>
 
@@ -166,3 +150,4 @@
 </form>
 
 <script src="~/js/admin.js" asp-append-version="true" defer></script>
+<script src="~/js/image-editor.js" asp-append-version="true" defer></script>

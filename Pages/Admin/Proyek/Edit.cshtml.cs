@@ -51,9 +51,18 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
     [BindProperty] public ProjectInput Input { get; set; } = new();
     [BindProperty] public IFormFile? ImageUpload { get; set; }
     [BindProperty] public bool RemoveImage { get; set; }
+    /// <summary>Titik fokus gambar (teks "0.25"); diisi editor gambar, atau nilai tersimpan tanpa JS.</summary>
+    [BindProperty] public string? ImageFocusX { get; set; }
+    [BindProperty] public string? ImageFocusY { get; set; }
 
     public bool IsNew => Id is null;
-    public Guid? CurrentImageId { get; private set; }
+    public ImageSlot CurrentImage { get; private set; } = ImageSlot.Empty;
+
+    /// <summary>Model untuk partial _ImageField.</summary>
+    public ImageField ImageField => new(
+        "Image", "Gambar proyek", ImageUsage.ProjectCard, CurrentImage, ImageFocusX, ImageFocusY, RemoveImage,
+        "Hapus gambar", "Belum ada gambar; kartu proyek tampil tanpa gambar.", null,
+        $"Tangkapan layar atau foto proyek. Otomatis dipotong ke 16:9 (1600×900) dan dikompres; data lokasi (GPS) di foto dibuang. {FileStore.Describe(FileKind.Image)}.");
     public string? SavedSlug { get; private set; }
 
     [TempData] public string? Flash { get; set; }
@@ -76,7 +85,7 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
             Details = string.Join("\n\n", p.Details), Tags = string.Join(", ", p.Tags),
             DemoUrl = p.DemoUrl, RepoUrl = p.RepoUrl,
         };
-        CurrentImageId = p.ImageFileId;
+        SetCurrentImage(p, resetFocus: true);
         SavedSlug = p.Slug;
         return Page();
     }
@@ -91,7 +100,7 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
             {
                 return NotFound();
             }
-            CurrentImageId = project.ImageFileId;
+            SetCurrentImage(project, resetFocus: false);
             SavedSlug = project.Slug;
         }
 
@@ -113,12 +122,18 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
 
         var slug = await ResolveSlugAsync(project?.Id, ct);
 
-        var image = await files.AddImageAsync(ImageUpload, ImageUsage.ProjectCard, ct: ct);
+        var image = await files.UpdateImageAsync(CurrentImage, ImageUpload, RemoveImage,
+            ImageSlot.ParseFocus(ImageFocusX, ImageFocusY), ImageUsage.ProjectCard, ct);
         if (image.Error is not null) ModelState.AddModelError(nameof(ImageUpload), image.Error);
 
         if (!ModelState.IsValid)
         {
             db.ChangeTracker.Clear();
+            if (ImageUpload is not null)
+            {
+                // Fokus tadi dipilih untuk gambar baru, yang harus dipilih ulang; tampilkan fokus gambar tersimpan.
+                ResetFocus();
+            }
             return Page();
         }
 
@@ -141,14 +156,10 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
         project.DemoUrl = Blank(Input.DemoUrl);
         project.RepoUrl = Blank(Input.RepoUrl);
         project.UpdatedAt = now;
-        if (image.Display is not null || RemoveImage)
-        {
-            await files.RemoveAsync(project.ImageFileId, ct);
-            await files.RemoveAsync(project.ImageMasterId, ct);
-            project.ImageFileId = image.Display?.Id;
-            project.ImageMasterId = image.Master?.Id;
-            project.ImageFocusX = project.ImageFocusY = 0.5f;
-        }
+        project.ImageFileId = image.Slot.DisplayId;
+        project.ImageMasterId = image.Slot.MasterId;
+        project.ImageFocusX = image.Slot.FocusX;
+        project.ImageFocusY = image.Slot.FocusY;
 
         try
         {
@@ -198,6 +209,18 @@ public sealed class EditModel(PortfolioDb db, FileStore files, TimeProvider cloc
             candidate = baseSlug[..Math.Min(baseSlug.Length, 100 - suffix.Length)].TrimEnd('-') + suffix;
         }
         return candidate;
+    }
+
+    private void SetCurrentImage(Project p, bool resetFocus)
+    {
+        CurrentImage = new(p.ImageFileId, p.ImageMasterId, p.ImageFocusX, p.ImageFocusY);
+        if (resetFocus) ResetFocus();
+    }
+
+    private void ResetFocus()
+    {
+        ImageFocusX = ImageSlot.FormatFocus(CurrentImage.FocusX);
+        ImageFocusY = ImageSlot.FormatFocus(CurrentImage.FocusY);
     }
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

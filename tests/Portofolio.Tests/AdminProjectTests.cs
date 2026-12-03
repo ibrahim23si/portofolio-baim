@@ -46,6 +46,12 @@ public sealed class AdminProjectTests(PostgresFixture pg) : AppTest(pg)
         var b = html.IndexOf("Aplikasi Mobile (Kotlin)", StringComparison.Ordinal);
         Assert.True(a > 0 && b > a);
         Assert.Contains("Masih ada teks \"TODO\"", html);
+
+        // Link "Ubah" memakai /admin/proyek/{id}, bukan /admin/proyek/baru?id=…; tombol tambah tetap ke /baru.
+        var id = await App.WithDbAsync(db => db.Projects.Where(p => p.Slug == "dashboard-bi").Select(p => p.Id).SingleAsync());
+        Assert.Contains($"href=\"/admin/proyek/{id}\"", html);
+        Assert.Contains("href=\"/admin/proyek/baru\"", html);
+        Assert.DoesNotContain("baru?id=", html);
     }
 
     [Fact]
