@@ -8,7 +8,7 @@ Butuh .NET SDK 10, Node.js (hanya untuk Tailwind), dan Docker (untuk PostgreSQL 
 
 ```bash
 npm install
-docker compose up -d     # PostgreSQL lokal di port 5433
+docker compose up -d     # PostgreSQL lokal di port 5434
 dotnet watch
 ```
 
