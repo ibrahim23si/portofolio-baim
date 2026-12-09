@@ -57,6 +57,7 @@ public sealed class SeedData : ISeedContent
         new() { Name = "Database", Items = ["PostgreSQL", "MySQL"] },
         new() { Name = "Pengujian", Items = ["Black Box", "UAT", "White Box", "PHPUnit", "JUnit 5", "PITest (mutation testing)", "OWASP ZAP"] },
         new() { Name = "Metode & Tata Kelola TI", Items = ["RAD", "Prototype", "COBIT 2019"] },
+        new() { Name = "Sertifikat", Items = ["ReactJS for Beginners (Simplilearn)", "Power BI for Beginners (Simplilearn)", "Python For Beginners (OpenCV University)"] },
         new() { Name = "Tools", Items = ["Git & GitHub", "Visual Studio Code", "Android Studio", "NetBeans", "VirtualBox", "Cisco Packet Tracer", "Figma", "Power BI", "Tableau Prep"] },
     ], (x, i) => x.SortOrder = i);
 
@@ -91,6 +92,31 @@ public sealed class SeedData : ISeedContent
         },
         new()
         {
+            Slug = "crm-apotek-century",
+            Title = "Website CRM Apotek Century",
+            Description = "Website Customer Relationship Management untuk Apotek Century: program reward, notifikasi promosi, dan layanan yang dipersonalisasi.",
+            Tags = ["Web Development", "CRM", "Analitik Data"],
+            Details =
+            [
+                "Proyek tim tiga orang untuk menerapkan sistem CRM di Apotek Century, supaya operasional lebih efisien dan pelanggan lebih loyal.",
+                "Fiturnya mencakup program reward, notifikasi promosi, dan personalisasi layanan. Analitik datanya dipakai manajemen untuk mengambil keputusan berbasis data.",
+            ],
+            DemoUrl = "https://crm-kelompok8-23-sia-9qab.vercel.app/",
+        },
+        new()
+        {
+            Slug = "helloteeth",
+            Title = "HelloTeeth",
+            Description = "Aplikasi Android untuk mencari dokter gigi terdekat, booking janji temu, konsultasi lewat chat, dan memantau progres perawatan.",
+            Tags = ["Kotlin", "Android", "UI/UX", "Figma"],
+            Details =
+            [
+                "Saya buat untuk mata kuliah Pemrograman Mobile di Politeknik Caltex Riau (2024), mulai dari user flow dan desain UI/UX di Figma sampai aplikasinya dengan Kotlin.",
+                "Fiturnya: mencari dokter gigi terdekat yang terpercaya, booking janji temu tanpa antre manual, chat dan konsultasi, serta memantau progres perawatan.",
+            ],
+        },
+        new()
+        {
             Slug = "ml-stasiun-kendaraan-listrik",
             Title = "Machine Learning: Stasiun Pengisian Kendaraan Listrik",
             Description = "Model Decision Tree dan Random Forest serta analisis RFM pada data stasiun pengisian kendaraan listrik.",
@@ -110,10 +136,15 @@ public sealed class SeedData : ISeedContent
         },
         new()
         {
-            Slug = "helloteeth",
-            Title = "HelloTeeth",
-            Description = "Desain UI/UX fitur kesehatan gigi baru untuk sebuah aplikasi kesehatan (2024).",
-            Tags = ["Figma", "UI/UX"],
+            Slug = "infografis-kekerasan-seksual",
+            Title = "Infografis: Kekerasan Seksual Itu Nyata",
+            Description = "Infografis kampanye kesadaran kekerasan seksual berbasis data, karya mahasiswa Sistem Informasi PCR.",
+            Tags = ["Visualisasi Data", "Infografis"],
+            Details =
+            [
+                "Infografis ini menyajikan data bahwa 59,9% kekerasan seksual terjadi di rumah sendiri, 66,7% korbannya perempuan dan 33,3% laki-laki, dengan kelompok paling rentan berusia 18–24 tahun.",
+                "Tujuannya mengajak orang mengenali tanda-tandanya, mengedukasi orang sekitar, dan menciptakan lingkungan yang aman.",
+            ],
         },
     ], (x, i) => { x.SortOrder = i; x.CreatedAt = now; x.UpdatedAt = now; });
 
@@ -143,13 +174,15 @@ public sealed class SeedData : ISeedContent
         },
         new()
         {
-            Period = "2025",
-            Title = "Magang",
+            Period = "Sep – Des 2025",
+            Title = "Magang IT & Quality Assurance",
             Org = "PT Kilang Pertamina Internasional RU II Dumai",
             Points =
             [
-                "Mengembangkan fitur dan merancang UI/UX untuk sistem ICT Services internal.",
-                "Menjadi QA tester untuk sistem IT yang dikembangkan tim.",
+                "Bergabung di divisi IT, menangani sisi software maupun infrastruktur.",
+                "Mengembangkan dan menyempurnakan fitur serta merancang UI/UX untuk sistem ICT Services internal.",
+                "Menjadi QA: analisis kebutuhan (URS), Black Box Testing, dan UAT agar sistem sesuai kebutuhan pengguna dan standar operasional.",
+                "Troubleshooting jaringan serta konfigurasi CCTV, rider tapping, dan perangkat jaringan lain di lapangan.",
                 "Memasang dan merawat software serta hardware, dan membantu staf menyelesaikan kendala IT.",
             ],
         },
