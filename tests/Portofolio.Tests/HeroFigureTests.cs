@@ -6,7 +6,7 @@ using Portofolio.Data;
 
 namespace Portofolio.Tests;
 
-/// <summary>Beranda mengirim jumlah dan daftar proyek ke figur laci (Task 11b).</summary>
+/// <summary>Beranda mengirim jumlah dan daftar proyek ke figur laci.</summary>
 public sealed partial class HeroFigureTests(PostgresFixture pg) : AppTest(pg)
 {
     private sealed record Card(string Slug, string Title);

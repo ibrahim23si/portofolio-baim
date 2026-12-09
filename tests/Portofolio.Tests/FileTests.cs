@@ -7,7 +7,7 @@ using Portofolio.Files;
 
 namespace Portofolio.Tests;
 
-/// <summary>Penyimpanan dan penyajian file upload (Task 13).</summary>
+/// <summary>Penyimpanan dan penyajian file upload.</summary>
 public sealed class FileTests(PostgresFixture pg) : AppTest(pg)
 {
     private static readonly byte[] PngBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52];

@@ -3,7 +3,7 @@ using Portofolio.Auth;
 
 namespace Portofolio.Tests;
 
-/// <summary>Login admin (Task 12).</summary>
+/// <summary>Login admin.</summary>
 public sealed class AdminAuthTests(PostgresFixture pg) : AppTest(pg)
 {
     private readonly PostgresFixture _pg = pg;

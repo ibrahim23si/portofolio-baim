@@ -4,7 +4,7 @@ using Portofolio.Data;
 
 namespace Portofolio.Tests;
 
-/// <summary>Halaman publik membaca konten dari database (Task 11).</summary>
+/// <summary>Halaman publik membaca konten dari database.</summary>
 public sealed class PublicPagesTests(PostgresFixture pg) : AppTest(pg)
 {
     [Fact]

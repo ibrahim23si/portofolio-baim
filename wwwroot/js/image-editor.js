@@ -1,10 +1,10 @@
 /*
- * Editor gambar admin (Task 19), untuk partial Pages/Admin/_ImageField.cshtml. Tanpa JS form tetap berfungsi
+ * Editor gambar admin untuk partial Pages/Admin/_ImageField.cshtml. Tanpa JS form tetap berfungsi
  * (upload biasa, titik fokus tersimpan dipakai, tanpa hapus latar).
  * - Titik fokus: klik/geser di pratinjau atau tombol panah. Bingkai = potongan yang sama dengan
  *   ImagePipeline.CropRectangle di server. Untuk gambar tersimpan, pratinjau memakai master (gambar utuh).
- * - Hapus latar: model ormbg (Apache-2.0) lewat Transformers.js (Apache-2.0) dari CDN, dimuat hanya saat dicentang
- *   (lihat "Hasil Task 17" di tasks/plan.md). Hasilnya menggantikan file di input, jadi server menerimanya sebagai
+ * - Hapus latar: model ormbg (Apache-2.0) lewat Transformers.js (Apache-2.0) dari CDN, dimuat hanya saat dicentang.
+ *   Hasilnya menggantikan file di input, jadi server menerimanya sebagai
  *   upload biasa dan memprosesnya seperti gambar lain.
  */
 (() => {

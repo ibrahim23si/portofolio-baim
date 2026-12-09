@@ -4,7 +4,7 @@ using Portofolio.Pages.Admin;
 
 namespace Portofolio.Tests;
 
-/// <summary>/admin/proyek (Task 15).</summary>
+/// <summary>/admin/proyek.</summary>
 public sealed class AdminProjectTests(PostgresFixture pg) : AppTest(pg)
 {
     private static readonly byte[] Png = TestImages.Png(1200, 800);

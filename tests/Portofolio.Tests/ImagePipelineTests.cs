@@ -4,7 +4,7 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Portofolio.Tests;
 
-/// <summary>Pengolahan gambar di server (Task 18).</summary>
+/// <summary>Pengolahan gambar di server.</summary>
 public sealed class ImagePipelineTests
 {
     private static Image<Rgba32> Load(byte[] bytes) => Image.Load<Rgba32>(bytes);

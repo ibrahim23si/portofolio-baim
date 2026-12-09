@@ -37,7 +37,7 @@ Login dibatasi 5 percobaan per menit per IP. Jika yang terisi ternyata bukan has
 
 ## Mengubah konten
 
-Konten disimpan di database PostgreSQL dan (setelah panel admin selesai) diubah lewat `/admin`, bukan lewat kode. Lihat `CLAUDE.md` untuk struktur dan perintah lainnya.
+Konten disimpan di database PostgreSQL dan diubah lewat `/admin`, bukan lewat kode.
 
 ## Deploy (Render + Neon)
 

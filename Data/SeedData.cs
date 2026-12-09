@@ -33,7 +33,7 @@ public static class SeedData
         new() { Name = "Mobile", Items = ["Kotlin", "Jetpack Compose"] },
         new() { Name = "Data & AI", Items = ["Business Intelligence", "Machine Learning"] },
         new() { Name = "Quality & Governance", Items = ["Software Testing", "IT Audit"] },
-        new() { Name = "Tools", Items = ["Claude Code", "Windsurf", "Antigravity", "Git"] },
+        new() { Name = "Tools", Items = ["Git & GitHub", "Visual Studio Code", "Android Studio", "Figma", "Power BI"] },
     ], (x, i) => x.SortOrder = i);
 
     public static IEnumerable<Project> Projects(DateTimeOffset now) => Ordered<Project>(

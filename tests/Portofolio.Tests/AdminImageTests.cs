@@ -5,7 +5,7 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Portofolio.Tests;
 
-/// <summary>Titik fokus gambar di admin proyek dan profil (Task 19).</summary>
+/// <summary>Titik fokus gambar di admin proyek dan profil.</summary>
 public sealed class AdminImageTests(PostgresFixture pg) : AppTest(pg)
 {
     /// <summary>2000×600, kiri merah, kanan biru: potongan 16:9 hanya memuat salah satu sisi jika fokus di tepi.</summary>

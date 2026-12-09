@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Portofolio.Tests;
 
-/// <summary>/admin/profil (Task 14).</summary>
+/// <summary>/admin/profil.</summary>
 public sealed class AdminProfileTests(PostgresFixture pg) : AppTest(pg)
 {
     private static readonly byte[] Pdf = [.. "%PDF-1.7\n1 0 obj\n"u8];
@@ -177,7 +177,7 @@ public sealed class AdminProfileTests(PostgresFixture pg) : AppTest(pg)
         Assert.Equal(expected, Portofolio.Pages.Admin.AdminText.SplitParagraphs(text));
 }
 
-/// <summary>Batas ukuran kiriman (Task 13/14): ditolak sebelum dibaca, dengan pesan jelas.</summary>
+/// <summary>Batas ukuran kiriman: ditolak sebelum dibaca, dengan pesan jelas.</summary>
 public sealed class UploadLimitTests(PostgresFixture pg) : AppTest(pg)
 {
     [Fact]

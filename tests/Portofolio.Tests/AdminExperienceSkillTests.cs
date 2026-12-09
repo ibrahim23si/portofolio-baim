@@ -4,7 +4,7 @@ using Portofolio.Pages.Admin;
 
 namespace Portofolio.Tests;
 
-/// <summary>/admin/pengalaman dan /admin/skill (Task 16).</summary>
+/// <summary>/admin/pengalaman dan /admin/skill.</summary>
 public sealed class AdminExperienceSkillTests(PostgresFixture pg) : AppTest(pg)
 {
     private async Task<(HttpClient Browser, string Token)> Open(string path)
@@ -120,7 +120,7 @@ public sealed class AdminExperienceSkillTests(PostgresFixture pg) : AppTest(pg)
         var tools = await App.WithDbAsync(db => db.SkillGroups.Where(x => x.Name == "Tools").Select(x => x.Id).SingleAsync());
         token = Forms.Token(await browser.GetStringAsync($"/admin/skill/{tools}"));
         await browser.PostAsync($"/admin/skill/{tools}", Forms.Encoded(
-            ("Input.Name", "Tools & AI"), ("Input.Items", "Claude Code, Git, Docker"), ("__RequestVerificationToken", token)));
+            ("Input.Name", "Tools & AI"), ("Input.Items", "Git, Docker, Figma"), ("__RequestVerificationToken", token)));
 
         token = Forms.Token(await browser.GetStringAsync("/admin/skill"));
         await browser.PostAsync($"/admin/skill?handler=Move&id={tools}&dir=up", Forms.Encoded(("__RequestVerificationToken", token)));
