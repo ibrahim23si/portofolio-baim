@@ -12,3 +12,9 @@ hairline/*.png
 
 .DS_Store
 .env*
+
+# Catatan pribadi (tidak dipublikasikan)
+CLAUDE.md
+tasks/
+.claude/
+_backup/
