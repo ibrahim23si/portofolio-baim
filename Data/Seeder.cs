@@ -11,26 +11,28 @@ public static class Seeder
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDb>();
         await db.Database.MigrateAsync(ct);
-        await SeedAsync(db, ct);
+        var content = scope.ServiceProvider.GetService<ISeedContent>() ?? new SeedData();
+        await SeedAsync(db, content, ct);
     }
 
     /// <summary>
-    /// Mengisi konten awal (<see cref="SeedData"/>) hanya jika belum ada profil. Idempotent: aman dipanggil
+    /// Mengisi konten awal (default <see cref="SeedData"/>) hanya jika belum ada profil. Idempotent: aman dipanggil
     /// berulang kali, dan tidak pernah menimpa data yang sudah diubah lewat admin.
     /// </summary>
-    public static async Task<bool> SeedAsync(PortfolioDb db, CancellationToken ct = default)
+    public static async Task<bool> SeedAsync(PortfolioDb db, ISeedContent? content = null, CancellationToken ct = default)
     {
+        content ??= new SeedData();
         if (await db.Profiles.AnyAsync(ct))
         {
             return false;
         }
 
         var now = DateTimeOffset.UtcNow;
-        db.Profiles.Add(SeedData.Profile(now));
-        db.SocialLinks.AddRange(SeedData.Socials());
-        db.SkillGroups.AddRange(SeedData.Skills());
-        db.Projects.AddRange(SeedData.Projects(now));
-        db.Experiences.AddRange(SeedData.Experiences());
+        db.Profiles.Add(content.Profile(now));
+        db.SocialLinks.AddRange(content.Socials());
+        db.SkillGroups.AddRange(content.Skills());
+        db.Projects.AddRange(content.Projects(now));
+        db.Experiences.AddRange(content.Experiences());
 
         await db.SaveChangesAsync(ct);
         return true;

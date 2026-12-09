@@ -48,6 +48,7 @@ public sealed class PortfolioFactory(string connectionString, bool adminConfigur
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("Site:Url", SiteUrl);
+        builder.ConfigureServices(s => s.AddSingleton<ISeedContent, TestSeedData>());
         if (adminConfigured)
         {
             builder.UseSetting("Admin:Username", AdminUsername);
