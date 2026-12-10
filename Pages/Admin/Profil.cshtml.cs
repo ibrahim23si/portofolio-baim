@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,8 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
 {
     public const int MaxAboutParagraphs = 10;
     public const int MaxLinks = 12;
+    /// <summary>Desimal koordinat yang disimpan: 2 ≈ 1 km, cukup untuk kota, tidak cukup untuk menunjuk rumah.</summary>
+    public const int CoordinateDecimals = 2;
 
     public sealed class ProfileInput
     {
@@ -30,8 +33,19 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         public string Role { get; set; } = "";
 
         [StringLength(100, ErrorMessage = "Lokasi maksimal {1} karakter.")]
-        [Display(Name = "Lokasi")]
+        [Display(Name = "Kota")]
         public string? Location { get; set; }
+
+        [StringLength(200, ErrorMessage = "Catatan maksimal {1} karakter.")]
+        [Display(Name = "Catatan lokasi")]
+        public string? RemoteNote { get; set; }
+
+        /// <summary>Koordinat sebagai teks invariant ("0.51"), diisi peta di form.</summary>
+        public string? Latitude { get; set; }
+        public string? Longitude { get; set; }
+
+        [Display(Name = "Tampilkan tombol \"Lihat peta\" di bagian Kontak")]
+        public bool ShowMap { get; set; }
 
         [Required(ErrorMessage = "Tagline wajib diisi.")]
         [StringLength(300, ErrorMessage = "Tagline maksimal {1} karakter.")]
@@ -91,6 +105,8 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         Input = new ProfileInput
         {
             Name = p.Name, Nickname = p.Nickname, Role = p.Role, Location = p.Location,
+            RemoteNote = p.RemoteNote, Latitude = FormatCoordinate(p.Latitude), Longitude = FormatCoordinate(p.Longitude),
+            ShowMap = p.ShowMap,
             Tagline = p.Tagline, About = string.Join("\n\n", p.About), Email = p.Email,
         };
         Links = await db.SocialLinks.AsNoTracking().OrderBy(x => x.SortOrder).ThenBy(x => x.Id)
@@ -113,6 +129,7 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         }
 
         var links = ValidateLinks();
+        var (lat, lng) = ValidateLocation();
 
         // File divalidasi terakhir, setelah semua field lain, supaya error file tidak menutupi error lain.
         var cv = await files.AddAsync(CvUpload, FileKind.Pdf, ct);
@@ -132,6 +149,10 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         profile.Nickname = Input.Nickname.Trim();
         profile.Role = Input.Role.Trim();
         profile.Location = Input.Location?.Trim() ?? "";
+        profile.RemoteNote = Input.RemoteNote?.Trim() ?? "";
+        profile.Latitude = lat;
+        profile.Longitude = lng;
+        profile.ShowMap = Input.ShowMap;
         profile.Tagline = Input.Tagline.Trim();
         profile.About = about;
         profile.Email = Input.Email.Trim();
@@ -190,6 +211,36 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         }
         return kept;
     }
+
+    /// <summary>Koordinat yang disimpan (dibulatkan), atau null jika kosong/tidak valid (error sudah dicatat).</summary>
+    private (double? Lat, double? Lng) ValidateLocation()
+    {
+        var latText = Input.Latitude?.Trim();
+        var lngText = Input.Longitude?.Trim();
+        double? lat = null, lng = null;
+        if (!string.IsNullOrEmpty(latText) || !string.IsNullOrEmpty(lngText))
+        {
+            lat = ParseCoordinate(latText, 90);
+            lng = ParseCoordinate(lngText, 180);
+            if (lat is null || lng is null)
+            {
+                ModelState.AddModelError("Input.Latitude", "Titik peta tidak valid. Klik ulang lokasi di peta.");
+                return (null, null);
+            }
+        }
+        if (Input.ShowMap && string.IsNullOrWhiteSpace(Input.Location))
+            ModelState.AddModelError("Input.ShowMap", "Isi kota dulu sebelum menampilkan peta.");
+        else if (Input.ShowMap && lat is null)
+            ModelState.AddModelError("Input.ShowMap", "Pilih titik di peta dulu sebelum menampilkan peta.");
+        return (lat, lng);
+    }
+
+    private static double? ParseCoordinate(string? text, double limit) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) && Math.Abs(v) <= limit
+            ? Math.Round(v, CoordinateDecimals, MidpointRounding.AwayFromZero)
+            : null;
+
+    private static string? FormatCoordinate(double? v) => v?.ToString(CultureInfo.InvariantCulture);
 
     private void ResetOgFocus()
     {

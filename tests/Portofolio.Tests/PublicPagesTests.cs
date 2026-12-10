@@ -21,6 +21,61 @@ public sealed class PublicPagesTests(PostgresFixture pg) : AppTest(pg)
     }
 
     [Fact]
+    public async Task Location_block_in_contact_shows_city_and_note_before_map_without_loading_leaflet()
+    {
+        await App.WithDbAsync(async db =>
+        {
+            var p = await db.Profiles.SingleAsync();
+            p.RemoteNote = "Terbuka untuk kerja remote.";
+            p.Latitude = 0.51;
+            p.Longitude = 101.45;
+            p.ShowMap = true;
+            await db.SaveChangesAsync();
+        });
+
+        var html = await Get("/");
+        var contact = html[html.IndexOf("id=\"contact\"", StringComparison.Ordinal)..];
+        AssertInOrder(contact, "📍 Pekanbaru, Indonesia", "Terbuka untuk kerja remote.", "data-show-map");
+        Assert.Contains("data-lat=\"0.51\"", contact);
+        Assert.Contains("data-lng=\"101.45\"", contact);
+        Assert.Single(html.Split("📍").Skip(1)); // tidak lagi di "Tentang Saya"
+        // Sebelum diklik: tidak ada Leaflet, tile, atau iframe peta di HTML awal.
+        Assert.DoesNotContain("leaflet", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("openstreetmap", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<iframe", html);
+        Assert.Contains("src=\"/js/location-map.", html); // nama file diberi sidik (fingerprint)
+    }
+
+    [Fact]
+    public async Task Map_button_needs_show_map_and_coordinates_and_empty_city_hides_the_block()
+    {
+        await App.WithDbAsync(async db =>
+        {
+            var p = await db.Profiles.SingleAsync();
+            p.Latitude = 0.51;
+            p.Longitude = 101.45;
+            p.ShowMap = false;
+            await db.SaveChangesAsync();
+        });
+        var html = await Get("/");
+        Assert.Contains("data-location", html);
+        Assert.DoesNotContain("data-show-map", html);
+        Assert.DoesNotContain("/js/location-map.", html);
+
+        await App.WithDbAsync(async db =>
+        {
+            var p = await db.Profiles.SingleAsync();
+            p.Location = "";
+            p.ShowMap = true;
+            await db.SaveChangesAsync();
+        });
+        html = await Get("/");
+        Assert.DoesNotContain("data-location", html);
+        Assert.DoesNotContain("data-show-map", html);
+        Assert.DoesNotContain("📍", html);
+    }
+
+    [Fact]
     public async Task Database_changes_show_up_without_restart()
     {
         Assert.Contains("mailto:email@contoh.com", await Get("/"));

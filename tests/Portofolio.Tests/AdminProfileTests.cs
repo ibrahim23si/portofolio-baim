@@ -95,6 +95,63 @@ public sealed class AdminProfileTests(PostgresFixture pg) : AppTest(pg)
     }
 
     [Fact]
+    public async Task Location_saves_rounded_coordinates_note_and_map_choice()
+    {
+        var (browser, token) = await OpenForm();
+        var res = await browser.PostAsync("/admin/profil", Forms.Multipart(ValidForm(token,
+            ("Input.RemoteNote", " Bisa remote. "), ("Input.Latitude", "0.507123"), ("Input.Longitude", "101.447777"),
+            ("Input.ShowMap", "true"))));
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+
+        var p = await App.WithDbAsync(db => db.Profiles.SingleAsync());
+        Assert.Equal("Bisa remote.", p.RemoteNote);
+        Assert.Equal(0.51, p.Latitude);
+        Assert.Equal(101.45, p.Longitude);
+        Assert.True(p.ShowMap);
+
+        var form = await browser.GetStringAsync("/admin/profil");
+        Assert.Contains("data-lat=\"0.51\"", form);
+        Assert.Contains("data-location-picker", form);
+        Assert.Contains("data-show-map", await App.CreateClient().GetStringAsync("/"));
+
+        // Titik dikosongkan → koordinat terhapus.
+        token = Forms.Token(form);
+        await browser.PostAsync("/admin/profil", Forms.Multipart(ValidForm(token, ("Input.Latitude", ""), ("Input.Longitude", ""))));
+        p = await App.WithDbAsync(db => db.Profiles.SingleAsync());
+        Assert.Null(p.Latitude);
+        Assert.False(p.ShowMap);
+    }
+
+    [Theory]
+    [InlineData("", "", "true", "Pilih titik di peta dulu")]
+    [InlineData("0.5", "", "false", "Titik peta tidak valid")]
+    [InlineData("91", "101", "false", "Titik peta tidak valid")]
+    [InlineData("0,5", "101", "false", "Titik peta tidak valid")]
+    public async Task Invalid_location_is_rejected_and_saves_nothing(string lat, string lng, string showMap, string error)
+    {
+        var (browser, token) = await OpenForm();
+        var res = await browser.PostAsync("/admin/profil", Forms.Multipart(ValidForm(token,
+            ("Input.Latitude", lat), ("Input.Longitude", lng), ("Input.ShowMap", showMap), ("Input.Tagline", "Jangan tersimpan."))));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains(error, await res.Content.ReadAsStringAsync());
+        var p = await App.WithDbAsync(db => db.Profiles.SingleAsync());
+        Assert.NotEqual("Jangan tersimpan.", p.Tagline);
+        Assert.Null(p.Latitude);
+    }
+
+    [Fact]
+    public async Task Showing_map_requires_a_city()
+    {
+        var (browser, token) = await OpenForm();
+        var res = await browser.PostAsync("/admin/profil", Forms.Multipart(ValidForm(token,
+            ("Input.Location", ""), ("Input.Latitude", "0.51"), ("Input.Longitude", "101.45"), ("Input.ShowMap", "true"))));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("Isi kota dulu", await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Links_follow_form_order_and_removed_or_blank_rows_are_dropped()
     {
         var (browser, token) = await OpenForm();

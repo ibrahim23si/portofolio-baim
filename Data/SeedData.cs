@@ -33,6 +33,10 @@ public sealed class SeedData : ISeedContent
         Nickname = "Baim",
         Role = "Software Developer · Mahasiswa D4 Sistem Informasi",
         Location = "Pekanbaru, Riau",
+        RemoteNote = "Terbuka untuk kerja remote dari mana saja.",
+        Latitude = 0.51,
+        Longitude = 101.45,
+        ShowMap = true,
         Tagline = "Membangun sistem informasi yang dipakai sehari-hari, mulai dari menggali kebutuhan pengguna sampai menguji keamanannya.",
         About =
         [

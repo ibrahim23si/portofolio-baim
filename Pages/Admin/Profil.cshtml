@@ -51,11 +51,6 @@
                 <input asp-for="Input.Role" class="@AdminUi.Field" />
                 <span asp-validation-for="Input.Role" class="@AdminUi.Error"></span>
             </div>
-            <div>
-                <label asp-for="Input.Location" class="@AdminUi.Label"></label>
-                <input asp-for="Input.Location" class="@AdminUi.Field" placeholder="mis. Pekanbaru, Indonesia" />
-                <span asp-validation-for="Input.Location" class="@AdminUi.Error"></span>
-            </div>
             <div class="md:col-span-2">
                 <label asp-for="Input.Tagline" class="@AdminUi.Label"></label>
                 <input asp-for="Input.Tagline" class="@AdminUi.Field" />
@@ -73,6 +68,43 @@
                 <input asp-for="Input.Email" type="email" class="@AdminUi.Field" autocomplete="email" />
                 <span class="@AdminUi.Hint">Tampil di bagian "Kontak" sebagai tautan email.</span>
                 <span asp-validation-for="Input.Email" class="@AdminUi.Error"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="@AdminUi.Section">
+        <h2 class="@AdminUi.SectionTitle">Lokasi</h2>
+        <p class="mt-2 text-sm text-muted">Tampil di bagian "Kontak". Tulis kota, bukan alamat rumah. Kota kosong → blok lokasi tidak tampil.</p>
+        <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div>
+                <label asp-for="Input.Location" class="@AdminUi.Label"></label>
+                <div class="mt-1 flex gap-2">
+                    <input asp-for="Input.Location" class="@AdminUi.Field mt-0" placeholder="mis. Pekanbaru, Riau" data-map-query />
+                    <button type="button" class="@AdminUi.Secondary shrink-0" data-map-search hidden>Cari di peta</button>
+                </div>
+                <span class="@AdminUi.Hint" data-map-status role="status"></span>
+                <span asp-validation-for="Input.Location" class="@AdminUi.Error"></span>
+            </div>
+            <div>
+                <label asp-for="Input.RemoteNote" class="@AdminUi.Label"></label>
+                <input asp-for="Input.RemoteNote" class="@AdminUi.Field" placeholder="mis. Terbuka untuk kerja remote dari mana saja." />
+                <span class="@AdminUi.Hint">Tampil di bawah kota, sebelum tombol peta.</span>
+                <span asp-validation-for="Input.RemoteNote" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <span class="@AdminUi.Label">Titik di peta</span>
+                <div class="isolate mt-1 h-72 overflow-hidden rounded-md border border-line" data-location-picker
+                     data-lat="@Model.Input.Latitude" data-lng="@Model.Input.Longitude">
+                    <p class="p-4 text-sm text-muted">Peta butuh JavaScript.</p>
+                </div>
+                <input type="hidden" asp-for="Input.Latitude" data-map-lat />
+                <input type="hidden" asp-for="Input.Longitude" data-map-lng />
+                <span class="@AdminUi.Hint">Klik peta atau geser penanda. Disimpan dibulatkan ke @ProfilModel.CoordinateDecimals desimal (±1 km), dan di situs tampil sebagai area, bukan titik tepat.</span>
+                <span asp-validation-for="Input.Latitude" class="@AdminUi.Error"></span>
+            </div>
+            <div class="md:col-span-2">
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" asp-for="Input.ShowMap" /> @Html.DisplayNameFor(m => m.Input.ShowMap)</label>
+                <span asp-validation-for="Input.ShowMap" class="@AdminUi.Error"></span>
             </div>
         </div>
     </section>
@@ -151,3 +183,6 @@
 
 <script src="~/js/admin.js" asp-append-version="true" defer></script>
 <script src="~/js/image-editor.js" asp-append-version="true" defer></script>
+<link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
+<script src="~/lib/leaflet/leaflet.js" asp-append-version="true" defer></script>
+<script src="~/js/location-map.js" asp-append-version="true" defer></script>

@@ -10,7 +10,15 @@ public class SiteProfile
     public string Name { get; set; } = "";
     public string Nickname { get; set; } = "";
     public string Role { get; set; } = "";
+    /// <summary>Kota (bukan alamat rumah). Kosong → blok lokasi di "Kontak" tidak tampil.</summary>
     public string Location { get; set; } = "";
+    /// <summary>Catatan di bawah kota, mis. "Terbuka untuk kerja remote".</summary>
+    public string RemoteNote { get; set; } = "";
+    /// <summary>Titik peta, dibulatkan ke 2 desimal (±1 km) supaya tidak menunjuk rumah.</summary>
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    /// <summary>Tampilkan tombol "Lihat peta" (butuh Latitude/Longitude).</summary>
+    public bool ShowMap { get; set; }
     public string Tagline { get; set; } = "";
     /// <summary>Paragraf section "Tentang Saya", berurutan.</summary>
     public List<string> About { get; set; } = [];

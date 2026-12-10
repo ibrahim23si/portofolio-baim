@@ -25,6 +25,7 @@ public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(opti
             e.Property(x => x.Nickname).HasMaxLength(50);
             e.Property(x => x.Role).HasMaxLength(200);
             e.Property(x => x.Location).HasMaxLength(100);
+            e.Property(x => x.RemoteNote).HasMaxLength(200).HasDefaultValue("");
             e.Property(x => x.Tagline).HasMaxLength(300);
             e.Property(x => x.Email).HasMaxLength(254);
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.CvFileId).OnDelete(DeleteBehavior.SetNull);
