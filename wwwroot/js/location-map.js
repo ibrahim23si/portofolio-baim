@@ -10,9 +10,6 @@
   const DECIMALS = 2;
   const AREA_RADIUS_M = 2000;
 
-  const accent = () =>
-    getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() || "#e5484d";
-
   const parse = (v) => {
     const n = Number.parseFloat(v);
     return Number.isFinite(n) ? n : null;
@@ -58,7 +55,7 @@
         // Zoom dibatasi di tingkat kota: tidak bisa diperbesar sampai jalan.
         map = L.map(box, { center: [lat, lng], zoom: 11, minZoom: 3, maxZoom: 13, scrollWheelZoom: false });
         tiles(L).addTo(map);
-        L.circle([lat, lng], { radius: AREA_RADIUS_M, color: accent(), weight: 2, fillOpacity: 0.15 }).addTo(map);
+        L.circle([lat, lng], { radius: AREA_RADIUS_M, className: "location-area", weight: 2, fillOpacity: 0.15 }).addTo(map);
       } catch {
         box.textContent = "Peta gagal dimuat. Coba lagi nanti.";
         box.classList.add("p-4", "text-sm", "text-muted");

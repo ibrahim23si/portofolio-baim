@@ -10,12 +10,14 @@
     var noIndex = ViewData["NoIndex"] is true || p is null;
     var url = Urls.Absolute(Context.Request.Path.Value ?? "/");
     var image = Urls.OgImage(p);
+    var theme = p?.Theme ?? SiteTheme.Dark;
 }
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme-default="@theme"@Html.Raw(SiteTheme.DataThemeAttribute(theme))>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <partial name="_ThemeScript" />
     <title>@title</title>
     <meta name="description" content="@description" />
     @if (noIndex)

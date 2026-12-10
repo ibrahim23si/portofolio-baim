@@ -29,7 +29,33 @@ public class SiteProfile
     public Guid? OgImageMasterId { get; set; }
     public float OgFocusX { get; set; } = 0.5f;
     public float OgFocusY { get; set; } = 0.5f;
+    /// <summary>Tema bawaan untuk pengunjung baru: salah satu nilai <see cref="SiteTheme"/>.</summary>
+    public string Theme { get; set; } = SiteTheme.Dark;
     public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>Nilai <see cref="SiteProfile.Theme"/>. Sama dengan nilai atribut <c>data-theme</c> di HTML.</summary>
+public static class SiteTheme
+{
+    public const string Dark = "dark";
+    public const string Light = "light";
+    /// <summary>Ikuti pengaturan perangkat pengunjung (prefers-color-scheme).</summary>
+    public const string System = "system";
+
+    public static readonly IReadOnlyList<string> All = [Dark, Light, System];
+
+    public static bool IsValid(string? value) => value is not null && All.Contains(value);
+
+    /// <summary>
+    /// Atribut <c> data-theme="…"</c> untuk &lt;html&gt;, atau "" untuk "Ikuti perangkat" (skrip di head yang memilih).
+    /// Dipakai lewat Html.Raw karena Razor tetap mencetak data-* bernilai null; isinya hanya konstanta di atas.
+    /// </summary>
+    public static string DataThemeAttribute(string? theme) => theme switch
+    {
+        Dark => " data-theme=\"dark\"",
+        Light => " data-theme=\"light\"",
+        _ => "",
+    };
 }
 
 public class SocialLink : ISortable

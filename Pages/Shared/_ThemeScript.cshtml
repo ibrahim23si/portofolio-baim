@@ -1,0 +1,5 @@
+@* Memasang <html data-theme> sebelum halaman digambar (tanpa kedip), jadi harus inline dan sinkron di <head>.
+   Urutan: pilihan pengunjung (localStorage "theme") → default dari admin (data-theme-default) → perangkat.
+   Tombol ☀/☾ dan perubahan tema perangkat ditangani wwwroot/js/theme.js. *@
+<script>(()=>{const d=document.documentElement,ok=t=>t==="dark"||t==="light";let t=null;try{t=localStorage.getItem("theme")}catch{}if(!ok(t))t=d.dataset.themeDefault;if(!ok(t))t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.theme=t})()</script>
+<script src="~/js/theme.js" asp-append-version="true" defer></script>

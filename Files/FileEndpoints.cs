@@ -55,12 +55,14 @@ public static class FileEndpoints
                 ctx.Response.ContentType = "text/html; charset=utf-8";
                 ctx.Response.Headers.Connection = "close";
                 await ctx.Response.WriteAsync(
-                    "<!DOCTYPE html><html lang=\"id\"><meta charset=\"utf-8\"><title>File terlalu besar</title>" +
-                    "<body style=\"font-family:system-ui;background:#0b0d10;color:#e8eaed;padding:3rem\">" +
+                    // Tema: pilihan pengunjung (localStorage, sama dengan theme.js), selain itu ikuti perangkat.
+                    "<!DOCTYPE html><html lang=\"id\"><meta charset=\"utf-8\"><meta name=\"color-scheme\" content=\"light dark\"><title>File terlalu besar</title>" +
+                    "<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.style.colorScheme=t}catch(e){}</script>" +
+                    "<body style=\"font-family:system-ui;background:light-dark(#f7f7f8,#0b0d10);color:light-dark(#16181d,#e8eaed);padding:3rem\">" +
                     "<h1>File terlalu besar</h1>" +
                     $"<p>Ukuran kiriman maksimal {FileStore.MaxRequestBytes / 1024 / 1024} MB. " +
                     $"Gunakan {FileStore.Describe(FileKind.Image)}, atau {FileStore.Describe(FileKind.Pdf)}.</p>" +
-                    "<p><a style=\"color:#e5484d\" href=\"javascript:history.back()\">← Kembali ke form</a></p></body></html>");
+                    "<p><a style=\"color:light-dark(#c9252c,#e5484d)\" href=\"javascript:history.back()\">← Kembali ke form</a></p></body></html>");
                 return;
             }
             await next();

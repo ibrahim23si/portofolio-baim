@@ -28,6 +28,7 @@ public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(opti
             e.Property(x => x.RemoteNote).HasMaxLength(200).HasDefaultValue("");
             e.Property(x => x.Tagline).HasMaxLength(300);
             e.Property(x => x.Email).HasMaxLength(254);
+            e.Property(x => x.Theme).HasMaxLength(10).HasDefaultValue(SiteTheme.Dark);
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.CvFileId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.OgImageFileId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.OgImageMasterId).OnDelete(DeleteBehavior.SetNull);

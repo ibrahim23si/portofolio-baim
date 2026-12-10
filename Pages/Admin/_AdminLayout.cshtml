@@ -1,13 +1,16 @@
+@inject ContentReader Site
 @{
+    var theme = (await Site.TryGetProfileAsync())?.Theme ?? SiteTheme.Dark;
     var signedIn = User.Identity?.IsAuthenticated == true;
     var title = ViewData["Title"] as string;
 }
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme-default="@theme"@Html.Raw(SiteTheme.DataThemeAttribute(theme))>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <partial name="_ThemeScript" />
     <title>@(title is null ? "Panel Admin" : $"{title} · Panel Admin")</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +20,10 @@
 <body class="flex min-h-screen flex-col font-sans antialiased">
     <header class="border-b border-line bg-card">
         <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-            <a asp-page="/Admin/Index" class="font-bold">Panel Admin</a>
+            <div class="flex items-center gap-2">
+                <a asp-page="/Admin/Index" class="font-bold">Panel Admin</a>
+                <partial name="_ThemeToggle" />
+            </div>
             @if (signedIn)
             {
                 <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted" aria-label="Navigasi admin">
@@ -26,6 +32,7 @@
                     <a asp-page="/Admin/Proyek/Index" class="hover:text-fg">Proyek</a>
                     <a asp-page="/Admin/Pengalaman/Index" class="hover:text-fg">Pengalaman</a>
                     <a asp-page="/Admin/Skill/Index" class="hover:text-fg">Skill</a>
+                    <a asp-page="/Admin/Tampilan" class="hover:text-fg">Tampilan</a>
                     <a href="/" target="_blank" rel="noopener" class="hover:text-fg">Lihat situs ↗</a>
                     <form method="post" asp-page="/Admin/Logout">
                         <button type="submit" class="hover:text-fg">Keluar</button>

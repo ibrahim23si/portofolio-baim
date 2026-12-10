@@ -1,0 +1,34 @@
+@page "/admin/tampilan"
+@model Portofolio.Pages.Admin.TampilanModel
+@{
+    ViewData["Title"] = "Tampilan";
+}
+
+<h1 class="text-2xl font-bold">Tampilan</h1>
+<p class="mt-1 text-muted">Tema bawaan situs untuk pengunjung baru. Pengunjung tetap bisa menggantinya lewat tombol ☀/☾ di navbar; pilihan mereka diingat di browser masing-masing.</p>
+
+@if (Model.Flash is not null)
+{
+    <p class="mt-6 rounded-md border border-line bg-card px-4 py-3 text-sm" role="status">✓ @Model.Flash</p>
+}
+
+<form method="post" class="mt-8 space-y-6">
+    <fieldset class="@AdminUi.Section">
+        <legend class="sr-only">Tema bawaan</legend>
+        <h2 class="@AdminUi.SectionTitle" aria-hidden="true">Tema bawaan</h2>
+        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+            @foreach (var o in TampilanModel.Options)
+            {
+                <label class="flex cursor-pointer gap-3 rounded-md border border-line bg-bg p-4 has-checked:border-accent">
+                    <input type="radio" name="Theme" value="@o.Value" checked="@(Model.Theme == o.Value)" class="mt-1 accent-accent" />
+                    <span>
+                        <span class="block font-medium">@o.Label</span>
+                        <span class="mt-1 block text-sm text-muted">@o.Description</span>
+                    </span>
+                </label>
+            }
+        </div>
+        <span asp-validation-for="Theme" class="@AdminUi.Error"></span>
+    </fieldset>
+    <button type="submit" class="@AdminUi.Primary">Simpan</button>
+</form>
