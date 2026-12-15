@@ -29,6 +29,11 @@ public class SiteProfile
     public Guid? OgImageMasterId { get; set; }
     public float OgFocusX { get; set; } = 0.5f;
     public float OgFocusY { get; set; } = 0.5f;
+    /// <summary>Foto profil di "Tentang Saya": versi tampil (800×1000, 4:5), master (sumber), titik fokus 0–1.</summary>
+    public Guid? PhotoFileId { get; set; }
+    public Guid? PhotoMasterId { get; set; }
+    public float PhotoFocusX { get; set; } = 0.5f;
+    public float PhotoFocusY { get; set; } = 0.5f;
     /// <summary>Tema bawaan untuk pengunjung baru: salah satu nilai <see cref="SiteTheme"/>.</summary>
     public string Theme { get; set; } = SiteTheme.Dark;
     public DateTimeOffset UpdatedAt { get; set; }

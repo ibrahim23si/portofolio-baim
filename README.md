@@ -55,6 +55,6 @@ Setiap `git push` ke `main` memicu deploy ulang otomatis. Paket gratis Render ti
 
 ## Lisensi pihak ketiga
 
-- **SixLabors.ImageSharp** (pengolahan gambar): Six Labors Split License. Gratis dengan syarat Apache-2.0 untuk perorangan/usaha dengan omzet < 1 juta USD per tahun (atau software open source). Periksa ulang jika dipakai untuk usaha yang lebih besar.
+- **SkiaSharp** (pengolahan gambar): MIT, tanpa kunci lisensi. Di Docker/Linux memakai paket `SkiaSharp.NativeAssets.Linux.NoDependencies` (library native sudah termasuk, tidak perlu menginstal apa pun di image).
 - **Transformers.js** (Apache-2.0) dan model **ormbg** (`onnx-community/ormbg-ONNX`, Apache-2.0): penghapus latar di browser admin (Fase 5).
 

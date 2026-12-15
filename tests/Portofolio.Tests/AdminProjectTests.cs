@@ -172,8 +172,7 @@ public sealed class AdminProjectTests(PostgresFixture pg) : AppTest(pg)
         Assert.NotNull(masterId);
         var res = await App.CreateClient().GetAsync($"/files/{displayId:N}");
         Assert.Equal("image/webp", res.Content.Headers.ContentType!.MediaType);
-        var info = SixLabors.ImageSharp.Image.Identify(await res.Content.ReadAsByteArrayAsync());
-        Assert.Equal((1600, 900), (info.Width, info.Height));
+        Assert.Equal((1600, 900), TestImages.Size(await res.Content.ReadAsByteArrayAsync()));
 
         token = Forms.Token(await browser.GetStringAsync(path));
         await browser.PostAsync(path, Forms.Multipart(ProjectForm(token, ("Input.Slug", "dashboard-bi")),
@@ -184,7 +183,7 @@ public sealed class AdminProjectTests(PostgresFixture pg) : AppTest(pg)
             return await db.Files.Where(f => f.Id == p.ImageFileId || f.Id == p.ImageMasterId).Select(f => f.Content).ToListAsync();
         });
         Assert.Equal(2, stored.Count);
-        Assert.All(stored, bytes => Assert.Null(SixLabors.ImageSharp.Image.Identify(bytes).Metadata.ExifProfile));
+        Assert.All(stored, bytes => Assert.Empty(TestImages.MetadataBlocks(bytes)));
         Assert.Equal(2, await App.WithDbAsync(db => db.Files.CountAsync())); // file dari upload pertama sudah terhapus
     }
 

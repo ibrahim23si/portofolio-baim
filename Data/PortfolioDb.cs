@@ -34,6 +34,10 @@ public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(opti
             e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.OgImageMasterId).OnDelete(DeleteBehavior.SetNull);
             e.Property(x => x.OgFocusX).HasDefaultValue(0.5f);
             e.Property(x => x.OgFocusY).HasDefaultValue(0.5f);
+            e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.PhotoFileId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.PhotoMasterId).OnDelete(DeleteBehavior.SetNull);
+            e.Property(x => x.PhotoFocusX).HasDefaultValue(0.5f);
+            e.Property(x => x.PhotoFocusY).HasDefaultValue(0.5f);
         });
 
         b.Entity<SocialLink>(e =>

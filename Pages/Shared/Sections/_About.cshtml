@@ -1,9 +1,21 @@
 @model SiteProfile
+@{
+    var photo = SiteUrls.File(Model.PhotoFileId);
+}
 <portfolio-section id="about" title="Tentang Saya">
-    <div class="max-w-3xl space-y-4 text-lg text-muted">
-        @foreach (var paragraph in Model.About)
+    @* Dengan foto: di HP foto di atas teks, di desktop foto di kanan. Tanpa foto: hanya teks, tanpa ruang kosong.
+       Foto tanpa latar belakang (transparan) sengaja tidak diberi bingkai/latar supaya menyatu dengan kedua tema. *@
+    <div class="@(photo is null ? null : "grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_16rem] md:gap-12")">
+        @if (photo is not null)
         {
-            <p>@paragraph</p>
+            <img src="@photo" alt="@Model.Name" width="800" height="1000" loading="lazy" decoding="async"
+                 class="aspect-[4/5] w-48 rounded-lg object-cover md:order-last md:w-full" />
         }
+        <div class="max-w-3xl space-y-4 text-lg text-muted">
+            @foreach (var paragraph in Model.About)
+            {
+                <p>@paragraph</p>
+            }
+        </div>
     </div>
 </portfolio-section>

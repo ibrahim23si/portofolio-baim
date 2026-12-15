@@ -1,13 +1,12 @@
 using Portofolio.Files;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using SkiaSharp;
 
 namespace Portofolio.Tests;
 
 /// <summary>Pengolahan gambar di server.</summary>
 public sealed class ImagePipelineTests
 {
-    private static Image<Rgba32> Load(byte[] bytes) => Image.Load<Rgba32>(bytes);
+    private static SKBitmap Load(byte[] bytes) => TestImages.Decode(bytes);
 
     [Theory]
     [InlineData(4000, 3000, ImageUsage.ProjectCard, 1600, 900)]   // foto HP lanskap
@@ -46,36 +45,36 @@ public sealed class ImagePipelineTests
         // 1000×300 → potongan 16:9 dari gambar selebar 1000 hanya 533 piksel: kiri (merah) atau kanan (biru).
         var display = ImagePipeline.CreateDisplay(TestImages.SplitPng(1000, 300), ImageUsage.ProjectCard, focusX, 0.5f);
         using var img = Load(display.Bytes);
-        var middle = img[img.Width / 2, img.Height / 2];
-        Assert.InRange(middle.R, red - 30, red + 30);
-        Assert.InRange(middle.B, blue - 30, blue + 30);
+        var middle = img.GetPixel(img.Width / 2, img.Height / 2);
+        Assert.InRange(middle.Red, red - 30, red + 30);
+        Assert.InRange(middle.Blue, blue - 30, blue + 30);
     }
 
     [Fact]
     public void Crop_rectangle_stays_inside_the_image()
     {
         var r = ImagePipeline.CropRectangle(1000, 300, 16 / 9.0, 0.95f, 0.5f);
-        Assert.Equal(new Rectangle(467, 0, 533, 300), r);
-        Assert.Equal(new Rectangle(0, 0, 533, 300), ImagePipeline.CropRectangle(1000, 300, 16 / 9.0, -5f, 9f));
+        Assert.Equal(new CropBox(467, 0, 533, 300), r);
+        Assert.Equal(new CropBox(0, 0, 533, 300), ImagePipeline.CropRectangle(1000, 300, 16 / 9.0, -5f, 9f));
     }
 
     [Fact]
     public void Exif_orientation_is_applied_and_all_metadata_including_gps_is_removed()
     {
         var upload = TestImages.JpegWithGpsAndRotation();
-        Assert.NotNull(Image.Identify(upload).Metadata.ExifProfile); // pastikan input memang punya EXIF
+        Assert.Contains("APP1", TestImages.MetadataBlocks(upload)); // pastikan input memang punya EXIF
 
         var master = ImagePipeline.CreateMaster(upload);
         var display = ImagePipeline.CreateDisplay(master.Bytes, ImageUsage.OgImage);
 
         Assert.Equal((100, 200), (master.Width, master.Height)); // 200×100 orientasi 6 → tegak 100×200
-        foreach (var bytes in new[] { master.Bytes, display.Bytes })
+        Assert.Equal((100, 200), TestImages.Size(master.Bytes));
+        using (var upright = Load(master.Bytes))
         {
-            var meta = Image.Identify(bytes).Metadata;
-            Assert.Null(meta.ExifProfile);
-            Assert.Null(meta.XmpProfile);
-            Assert.Null(meta.IptcProfile);
+            Assert.InRange(upright.GetPixel(50, 100).Green, 100, 255); // isi gambar ikut diputar, bukan hanya ukurannya
         }
+        Assert.Empty(TestImages.MetadataBlocks(master.Bytes));  // WebP: tanpa EXIF/XMP/ICC
+        Assert.Empty(TestImages.MetadataBlocks(display.Bytes)); // JPEG: tanpa EXIF/XMP/ICC/IPTC
         Assert.DoesNotContain("HP Uji", System.Text.Encoding.Latin1.GetString(master.Bytes));
     }
 
@@ -86,14 +85,14 @@ public sealed class ImagePipelineTests
 
         using (var card = Load(ImagePipeline.CreateDisplay(master.Bytes, ImageUsage.ProjectCard).Bytes))
         {
-            Assert.Equal(0, card[2, 2].A);                         // sudut tetap transparan
-            Assert.Equal(255, card[card.Width / 2, card.Height / 2].A);
+            Assert.Equal(0, card.GetPixel(2, 2).Alpha);                         // sudut tetap transparan
+            Assert.Equal(255, card.GetPixel(card.Width / 2, card.Height / 2).Alpha);
         }
 
         using var og = Load(ImagePipeline.CreateDisplay(master.Bytes, ImageUsage.OgImage).Bytes);
-        var corner = og[2, 2];
-        Assert.Equal(255, corner.A);
-        Assert.InRange(corner.R, 0, 25); // diratakan ke latar gelap #0b0d10
+        var corner = og.GetPixel(2, 2);
+        Assert.Equal(255, corner.Alpha);
+        Assert.InRange(corner.Red, 0, 25); // diratakan ke latar gelap #0b0d10
     }
 
     [Fact]

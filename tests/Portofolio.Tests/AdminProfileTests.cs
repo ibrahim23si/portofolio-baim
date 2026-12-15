@@ -193,6 +193,36 @@ public sealed class AdminProfileTests(PostgresFixture pg) : AppTest(pg)
     }
 
     [Fact]
+    public async Task Profile_photo_shows_in_about_replacing_deletes_old_files_and_remove_hides_it()
+    {
+        static string About(string home) => home[home.IndexOf("id=\"about\"", StringComparison.Ordinal)..home.IndexOf("id=\"skills\"", StringComparison.Ordinal)];
+        Assert.DoesNotContain("<img", About(await App.CreateClient().GetStringAsync("/"))); // tanpa foto: hanya teks
+
+        var (browser, token) = await OpenForm();
+        Assert.Contains("data-ratio=\"0.8000\"", await browser.GetStringAsync("/admin/profil")); // editor memotong 4:5
+        await browser.PostAsync("/admin/profil", Forms.Multipart(ValidForm(token), ("PhotoUpload", "foto.png", TestImages.Png(3000, 4000))));
+        var first = await App.WithDbAsync(db => db.Profiles.AsNoTracking().SingleAsync());
+        Assert.NotNull(first.PhotoFileId);
+        Assert.NotNull(first.PhotoMasterId);
+        Assert.Contains($"<img src=\"/files/{first.PhotoFileId:N}\" alt=\"Ibrahim\" width=\"800\" height=\"1000\"",
+            About(await App.CreateClient().GetStringAsync("/")));
+
+        token = Forms.Token(await browser.GetStringAsync("/admin/profil"));
+        await browser.PostAsync("/admin/profil", Forms.Multipart(ValidForm(token), ("PhotoUpload", "foto-baru.png", TestImages.Png(1200, 1500))));
+        var second = await App.WithDbAsync(db => db.Profiles.AsNoTracking().SingleAsync());
+        Assert.NotEqual(first.PhotoFileId, second.PhotoFileId);
+        Assert.Equal(2, await App.WithDbAsync(db => db.Files.CountAsync())); // master + tampil lama ikut terhapus
+
+        token = Forms.Token(await browser.GetStringAsync("/admin/profil"));
+        await browser.PostAsync("/admin/profil", Forms.Multipart([.. ValidForm(token), ("RemovePhoto", "true")]));
+        var removed = await App.WithDbAsync(db => db.Profiles.AsNoTracking().SingleAsync());
+        Assert.Null(removed.PhotoFileId);
+        Assert.Null(removed.PhotoMasterId);
+        Assert.Equal(0, await App.WithDbAsync(db => db.Files.CountAsync()));
+        Assert.DoesNotContain("<img", About(await App.CreateClient().GetStringAsync("/")));
+    }
+
+    [Fact]
     public async Task Og_image_upload_is_used_in_meta_tags()
     {
         var (browser, token) = await OpenForm();

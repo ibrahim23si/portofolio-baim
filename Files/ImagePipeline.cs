@@ -1,8 +1,4 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace Portofolio.Files;
 
@@ -20,9 +16,14 @@ public enum ImageUsage
 /// <summary>Hasil olahan: isi file, Content-Type, ekstensi, ukuran piksel.</summary>
 public sealed record ProcessedImage(byte[] Bytes, string ContentType, string Extension, int Width, int Height);
 
+/// <summary>Area potongan dalam piksel.</summary>
+public readonly record struct CropBox(int X, int Y, int Width, int Height);
+
 /// <summary>
-/// Pengolahan gambar upload: dekode ulang (sekaligus validasi), putar sesuai EXIF, buang semua metadata
+/// Pengolahan gambar upload (SkiaSharp, MIT): dekode ulang (sekaligus validasi), putar sesuai EXIF, buang semua metadata
 /// (termasuk lokasi GPS dari foto HP), potong ke rasio tujuan di sekitar titik fokus, kecilkan, kompres.
+/// Metadata hilang karena gambar ditulis ulang dari piksel saja: encoder Skia tidak menulis EXIF/XMP/IPTC, dan bitmap
+/// keluaran tidak membawa profil warna (piksel sudah dikonversi ke sRGB saat dekode).
 /// </summary>
 public static class ImagePipeline
 {
@@ -36,7 +37,7 @@ public static class ImagePipeline
     public const long MaxPixels = 40_000_000;
 
     /// <summary>Warna latar untuk meratakan transparansi di JPEG (sama dengan --color-bg tema gelap).</summary>
-    public static readonly Color DefaultFlatten = Color.ParseHex("0b0d10");
+    public static readonly SKColor DefaultFlatten = new(0x0b, 0x0d, 0x10);
 
     public static (int Width, int Height) TargetSize(ImageUsage usage) => usage switch
     {
@@ -61,41 +62,39 @@ public static class ImagePipeline
         {
             scale = Math.Min(1.0, MasterMinShortSide / (double)shortest);
         }
-        if (scale < 1.0)
-        {
-            image.Mutate(x => x.Resize((int)Math.Round(image.Width * scale), (int)Math.Round(image.Height * scale), KnownResamplers.Lanczos3));
-        }
-        return Encode(image, webp: true, quality: 90, flatten: null);
+
+        using var result = scale < 1.0
+            ? Resize(image, (int)Math.Round(image.Width * scale), (int)Math.Round(image.Height * scale))
+            : Copy(image);
+        return EncodeWebp(result, quality: 90);
     }
 
     /// <summary>
     /// Buat versi tampil dari master: potong ke rasio tujuan dengan titik fokus (0–1; 0,5 = tengah) sedekat mungkin
     /// dengan tengah potongan, lalu kecilkan (tidak pernah diperbesar).
     /// </summary>
-    public static ProcessedImage CreateDisplay(byte[] master, ImageUsage usage, float focusX = 0.5f, float focusY = 0.5f, Color? flatten = null)
+    public static ProcessedImage CreateDisplay(byte[] master, ImageUsage usage, float focusX = 0.5f, float focusY = 0.5f, SKColor? flatten = null)
     {
         using var image = Load(master);
         var (tw, th) = TargetSize(usage);
         var crop = CropRectangle(image.Width, image.Height, tw / (double)th, focusX, focusY);
-        image.Mutate(x =>
+        using var cropped = new SKBitmap();
+        if (!image.ExtractSubset(cropped, SKRectI.Create(crop.X, crop.Y, crop.Width, crop.Height)))
         {
-            x.Crop(crop);
-            if (crop.Width > tw)
-            {
-                x.Resize(tw, th, KnownResamplers.Lanczos3);
-            }
-        });
+            throw new InvalidOperationException("Potongan gambar di luar batas.");
+        }
+        using var result = crop.Width > tw ? Resize(cropped, tw, th) : Copy(cropped);
 
         return usage == ImageUsage.OgImage
-            ? Encode(image, webp: false, quality: 85, flatten: flatten ?? DefaultFlatten)
-            : Encode(image, webp: true, quality: 82, flatten: null);
+            ? EncodeJpeg(result, quality: 85, flatten ?? DefaultFlatten)
+            : EncodeWebp(result, quality: 82);
     }
 
     /// <summary>
     /// Potongan terbesar dengan rasio <paramref name="ratio"/> (lebar/tinggi) yang muat di gambar, digeser agar titik fokus
     /// sedekat mungkin dengan tengahnya tanpa keluar dari gambar.
     /// </summary>
-    public static Rectangle CropRectangle(int width, int height, double ratio, float focusX, float focusY)
+    public static CropBox CropRectangle(int width, int height, double ratio, float focusX, float focusY)
     {
         int cw, ch;
         if (width / (double)height > ratio)
@@ -113,61 +112,129 @@ public static class ImagePipeline
         var fy = Math.Clamp(focusY, 0f, 1f) * height;
         var x = (int)Math.Round(Math.Clamp(fx - cw / 2.0, 0, width - cw));
         var y = (int)Math.Round(Math.Clamp(fy - ch / 2.0, 0, height - ch));
-        return new Rectangle(x, y, cw, ch);
+        return new CropBox(x, y, cw, ch);
     }
 
-    private static Image<Rgba32> Load(byte[] bytes)
+    /// <summary>Dekode ke RGBA sRGB, lalu putar sesuai orientasi EXIF. Hasilnya tidak membawa metadata apa pun.</summary>
+    private static SKBitmap Load(byte[] bytes)
     {
-        ImageInfo info;
-        try
+        using var data = SKData.CreateCopy(bytes);
+        using var codec = SKCodec.Create(data)
+            ?? throw new InvalidImageException("File tidak bisa dibaca sebagai gambar.");
+        var (w, h) = (codec.Info.Width, codec.Info.Height);
+        if (w <= 0 || h <= 0)
         {
-            info = Image.Identify(bytes);
+            throw new InvalidImageException("File tidak bisa dibaca sebagai gambar.");
         }
-        catch (Exception ex) when (ex is UnknownImageFormatException or InvalidImageContentException or NotSupportedException)
+        if ((long)w * h > MaxPixels)
         {
-            throw new InvalidImageException("File tidak bisa dibaca sebagai gambar.", ex);
-        }
-        if ((long)info.Width * info.Height > MaxPixels)
-        {
-            throw new InvalidImageException($"Gambar terlalu besar ({info.Width}×{info.Height} piksel). Maksimal 40 megapiksel.");
-        }
-
-        Image<Rgba32> image;
-        try
-        {
-            image = Image.Load<Rgba32>(bytes);
-        }
-        catch (Exception ex) when (ex is UnknownImageFormatException or InvalidImageContentException or NotSupportedException)
-        {
-            throw new InvalidImageException("File tidak bisa dibaca sebagai gambar (mungkin rusak).", ex);
+            throw new InvalidImageException($"Gambar terlalu besar ({w}×{h} piksel). Maksimal 40 megapiksel.");
         }
 
-        // Putar sesuai EXIF dulu (foto HP sering tersimpan miring), baru buang semua metadata.
-        image.Mutate(x => x.AutoOrient());
-        image.Metadata.ExifProfile = null;
-        image.Metadata.IptcProfile = null;
-        image.Metadata.XmpProfile = null;
-        image.Metadata.IccProfile = null;
-        image.Metadata.CicpProfile = null;
-        return image;
+        // Profil warna (mis. Display P3 dari iPhone) dikonversi ke sRGB di sini, lalu dibuang.
+        var info = new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
+        var decoded = new SKBitmap(info);
+        var result = codec.GetPixels(info, decoded.GetPixels());
+        if (result != SKCodecResult.Success)
+        {
+            decoded.Dispose();
+            throw new InvalidImageException("File tidak bisa dibaca sebagai gambar (mungkin rusak).");
+        }
+
+        using (decoded)
+        {
+            return Orient(decoded, codec.EncodedOrigin);
+        }
     }
 
-    private static ProcessedImage Encode(Image<Rgba32> image, bool webp, int quality, Color? flatten)
+    /// <summary>
+    /// Salin ke bitmap baru tanpa profil warna sambil menerapkan orientasi EXIF (foto HP sering tersimpan miring).
+    /// x' = ScaleX·x + SkewX·y + TransX; y' = SkewY·x + ScaleY·y + TransY.
+    /// </summary>
+    private static SKBitmap Orient(SKBitmap src, SKEncodedOrigin origin)
     {
-        if (flatten is { } bg)
+        float w = src.Width, h = src.Height;
+        var swap = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+        var matrix = origin switch
         {
-            image.Mutate(x => x.BackgroundColor(bg));
+            SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),     // cermin horizontal
+            SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1), // putar 180°
+            SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),   // cermin vertikal
+            SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),       // transpose
+            SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),     // putar 90° searah jarum jam
+            SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, h, -1, 0, w, 0, 0, 1), // transverse
+            SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),   // putar 90° berlawanan arah
+            _ => SKMatrix.Identity,
+        };
+
+        var output = NewBitmap(swap ? src.Height : src.Width, swap ? src.Width : src.Height);
+        using var canvas = new SKCanvas(output);
+        canvas.SetMatrix(matrix);
+        using var image = SKImage.FromBitmap(src);
+        using var paint = new SKPaint { BlendMode = SKBlendMode.Src };
+        canvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest), paint);
+        return output;
+    }
+
+    /// <summary>
+    /// Kecilkan dengan kualitas tinggi: dibagi dua berulang (linear) sampai skala ≥ 0,5, lalu satu langkah kubik (Mitchell).
+    /// Satu langkah kubik saja dari gambar yang jauh lebih besar akan bergerigi (aliasing).
+    /// </summary>
+    private static SKBitmap Resize(SKBitmap src, int width, int height)
+    {
+        var current = src;
+        while (current.Width / 2 >= width && current.Height / 2 >= height)
+        {
+            var half = Draw(current, current.Width / 2, current.Height / 2, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+            if (!ReferenceEquals(current, src)) current.Dispose();
+            current = half;
         }
 
-        using var ms = new MemoryStream();
-        if (webp)
+        var result = Draw(current, width, height, new SKSamplingOptions(SKCubicResampler.Mitchell));
+        if (!ReferenceEquals(current, src)) current.Dispose();
+        return result;
+    }
+
+    private static SKBitmap Copy(SKBitmap src) =>
+        Draw(src, src.Width, src.Height, new SKSamplingOptions(SKFilterMode.Nearest));
+
+    private static SKBitmap Draw(SKBitmap src, int width, int height, SKSamplingOptions sampling)
+    {
+        var output = NewBitmap(width, height);
+        using var canvas = new SKCanvas(output);
+        using var image = SKImage.FromBitmap(src);
+        using var paint = new SKPaint { BlendMode = SKBlendMode.Src };
+        canvas.DrawImage(image, SKRect.Create(width, height), sampling, paint);
+        return output;
+    }
+
+    /// <summary>Bitmap kosong (transparan) tanpa profil warna, supaya encoder tidak menulis ICC.</summary>
+    private static SKBitmap NewBitmap(int width, int height) =>
+        new(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+
+    private static ProcessedImage EncodeWebp(SKBitmap bitmap, int quality)
+    {
+        using var pixmap = bitmap.PeekPixels();
+        using var data = pixmap.Encode(new SKWebpEncoderOptions(SKWebpEncoderCompression.Lossy, quality))
+            ?? throw new InvalidOperationException("Gagal menyimpan WebP.");
+        return new(data.ToArray(), "image/webp", ".webp", bitmap.Width, bitmap.Height);
+    }
+
+    /// <summary>JPEG tidak punya transparansi: ratakan di atas <paramref name="background"/> dulu.</summary>
+    private static ProcessedImage EncodeJpeg(SKBitmap bitmap, int quality, SKColor background)
+    {
+        using var flat = new SKBitmap(new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
+        using (var canvas = new SKCanvas(flat))
+        using (var image = SKImage.FromBitmap(bitmap))
         {
-            image.SaveAsWebp(ms, new WebpEncoder { Quality = quality, FileFormat = WebpFileFormatType.Lossy, SkipMetadata = true });
-            return new(ms.ToArray(), "image/webp", ".webp", image.Width, image.Height);
+            canvas.Clear(background);
+            canvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
         }
 
-        image.SaveAsJpeg(ms, new JpegEncoder { Quality = quality, SkipMetadata = true });
-        return new(ms.ToArray(), "image/jpeg", ".jpg", image.Width, image.Height);
+        using var pixmap = flat.PeekPixels();
+        using var data = pixmap.Encode(new SKJpegEncoderOptions(quality, SKJpegEncoderDownsample.Downsample420, SKJpegEncoderAlphaOption.Ignore))
+            ?? throw new InvalidOperationException("Gagal menyimpan JPEG.");
+        return new(data.ToArray(), "image/jpeg", ".jpg", bitmap.Width, bitmap.Height);
     }
 }
 

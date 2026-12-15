@@ -82,16 +82,26 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
     /// <summary>Titik fokus gambar pratinjau link (teks "0.25").</summary>
     [BindProperty] public string? OgFocusX { get; set; }
     [BindProperty] public string? OgFocusY { get; set; }
+    [BindProperty] public IFormFile? PhotoUpload { get; set; }
+    [BindProperty] public bool RemovePhoto { get; set; }
+    [BindProperty] public string? PhotoFocusX { get; set; }
+    [BindProperty] public string? PhotoFocusY { get; set; }
 
     public Guid? CurrentCvId { get; private set; }
     public string? CurrentCvName { get; private set; }
     public ImageSlot CurrentOg { get; private set; } = ImageSlot.Empty;
+    public ImageSlot CurrentPhoto { get; private set; } = ImageSlot.Empty;
 
     /// <summary>Model untuk partial _ImageField.</summary>
     public ImageField OgField => new(
         "Og", "Gambar pratinjau link (Open Graph)", ImageUsage.OgImage, CurrentOg, OgFocusX, OgFocusY, RemoveOg,
         "Hapus (kembali ke gambar bawaan)", "Memakai gambar bawaan.", "/og.png",
         $"Muncul saat link situs dibagikan (WhatsApp, LinkedIn). Otomatis dipotong ke 1200×630 dan dikompres; data lokasi (GPS) di foto dibuang. {FileStore.Describe(FileKind.Image)}.");
+
+    public ImageField PhotoField => new(
+        "Photo", "Foto profil", ImageUsage.ProfilePhoto, CurrentPhoto, PhotoFocusX, PhotoFocusY, RemovePhoto,
+        "Hapus foto", "Belum ada foto; bagian \"Tentang Saya\" hanya berisi teks.", null,
+        $"Tampil di samping teks \"Tentang Saya\" (di HP: di atasnya). Otomatis dipotong ke 4:5 (800×1000) dan dikompres; data lokasi (GPS) di foto dibuang. Latar transparan (\"Hapus latar\") menyatu dengan tema gelap maupun terang. {FileStore.Describe(FileKind.Image)}.");
 
     /// <summary>Pesan error untuk satu field baris link (kunci = posisi baris).</summary>
     public string? LinkError(int i, string field) =>
@@ -113,6 +123,7 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
             .Select(x => new LinkInput { Label = x.Label, Href = x.Href }).ToListAsync(ct);
         await LoadFilesAsync(p, ct);
         ResetOgFocus();
+        ResetPhotoFocus();
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
@@ -137,11 +148,15 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         await LoadFilesAsync(profile, ct);
         var og = await files.UpdateImageAsync(CurrentOg, OgUpload, RemoveOg, ImageSlot.ParseFocus(OgFocusX, OgFocusY), ImageUsage.OgImage, ct);
         if (og.Error is not null) ModelState.AddModelError(nameof(OgUpload), og.Error);
+        var photo = await files.UpdateImageAsync(CurrentPhoto, PhotoUpload, RemovePhoto, ImageSlot.ParseFocus(PhotoFocusX, PhotoFocusY), ImageUsage.ProfilePhoto, ct);
+        if (photo.Error is not null) ModelState.AddModelError(nameof(PhotoUpload), photo.Error);
 
         if (!ModelState.IsValid)
         {
             db.ChangeTracker.Clear(); // buang file yang sempat ditambahkan
-            if (OgUpload is not null) ResetOgFocus(); // fokus tadi untuk gambar baru yang harus dipilih ulang
+            // Fokus tadi untuk gambar baru yang harus dipilih ulang.
+            if (OgUpload is not null) ResetOgFocus();
+            if (PhotoUpload is not null) ResetPhotoFocus();
             return Page();
         }
 
@@ -167,6 +182,10 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         profile.OgImageMasterId = og.Slot.MasterId;
         profile.OgFocusX = og.Slot.FocusX;
         profile.OgFocusY = og.Slot.FocusY;
+        profile.PhotoFileId = photo.Slot.DisplayId;
+        profile.PhotoMasterId = photo.Slot.MasterId;
+        profile.PhotoFocusX = photo.Slot.FocusX;
+        profile.PhotoFocusY = photo.Slot.FocusY;
 
         db.SocialLinks.RemoveRange(await db.SocialLinks.ToListAsync(ct));
         db.SocialLinks.AddRange(links.Select((l, i) => new SocialLink { Label = l.Label!.Trim(), Href = l.Href!.Trim(), SortOrder = i }));
@@ -248,10 +267,17 @@ public sealed class ProfilModel(PortfolioDb db, FileStore files, TimeProvider cl
         OgFocusY = ImageSlot.FormatFocus(CurrentOg.FocusY);
     }
 
+    private void ResetPhotoFocus()
+    {
+        PhotoFocusX = ImageSlot.FormatFocus(CurrentPhoto.FocusX);
+        PhotoFocusY = ImageSlot.FormatFocus(CurrentPhoto.FocusY);
+    }
+
     private async Task LoadFilesAsync(SiteProfile p, CancellationToken ct)
     {
         CurrentCvId = p.CvFileId;
         CurrentOg = new(p.OgImageFileId, p.OgImageMasterId, p.OgFocusX, p.OgFocusY);
+        CurrentPhoto = new(p.PhotoFileId, p.PhotoMasterId, p.PhotoFocusX, p.PhotoFocusY);
         CurrentCvName = p.CvFileId is { } id
             ? await db.Files.AsNoTracking().Where(f => f.Id == id).Select(f => f.FileName).SingleOrDefaultAsync(ct)
             : null;

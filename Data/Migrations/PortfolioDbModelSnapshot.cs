@@ -207,6 +207,22 @@ namespace Portofolio.Data.Migrations
                     b.Property<Guid?>("OgImageMasterId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("PhotoFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<float>("PhotoFocusX")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0.5f);
+
+                    b.Property<float>("PhotoFocusY")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0.5f);
+
+                    b.Property<Guid?>("PhotoMasterId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("RemoteNote")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -244,6 +260,10 @@ namespace Portofolio.Data.Migrations
                     b.HasIndex("OgImageFileId");
 
                     b.HasIndex("OgImageMasterId");
+
+                    b.HasIndex("PhotoFileId");
+
+                    b.HasIndex("PhotoMasterId");
 
                     b.ToTable("site_profile", null, t =>
                         {
@@ -361,6 +381,16 @@ namespace Portofolio.Data.Migrations
                     b.HasOne("Portofolio.Data.StoredFile", null)
                         .WithMany()
                         .HasForeignKey("OgImageMasterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Portofolio.Data.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("PhotoFileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Portofolio.Data.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("PhotoMasterId")
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 #pragma warning restore 612, 618

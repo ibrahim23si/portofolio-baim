@@ -1,7 +1,5 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace Portofolio.Tests;
 
@@ -33,9 +31,9 @@ public sealed class AdminImageTests(PostgresFixture pg) : AppTest(pg)
     private async Task<string> CenterColor(Guid? fileId)
     {
         var bytes = await App.WithDbAsync(db => db.Files.Where(f => f.Id == fileId).Select(f => f.Content).SingleAsync());
-        using var img = Image.Load<Rgba32>(bytes);
-        var px = img[img.Width / 2, img.Height / 2];
-        return px.R > px.B ? "merah" : "biru";
+        using var img = TestImages.Decode(bytes);
+        var px = img.GetPixel(img.Width / 2, img.Height / 2);
+        return px.Red > px.Blue ? "merah" : "biru";
     }
 
     private async Task<(HttpClient Browser, string Path)> OpenProject()
@@ -178,8 +176,24 @@ public sealed class AdminImageTests(PostgresFixture pg) : AppTest(pg)
 
         var p = await Project(await ProjectId());
         var bytes = await App.WithDbAsync(db => db.Files.Where(f => f.Id == p.ImageFileId).Select(f => f.Content).SingleAsync());
-        using var img = Image.Load<Rgba32>(bytes);
-        Assert.Equal(0, img[5, 5].A);
-        Assert.Equal(255, img[800, 450].A);
+        using var img = TestImages.Decode(bytes);
+        Assert.Equal(0, img.GetPixel(5, 5).Alpha);
+        Assert.Equal(255, img.GetPixel(800, 450).Alpha);
+    }
+
+    [Fact]
+    public async Task Transparent_profile_photo_stays_transparent()
+    {
+        // Latar transparan harus tetap transparan supaya foto menyatu dengan tema gelap maupun terang.
+        var browser = await App.LoginAsync();
+        await Post(browser, "/admin/profil", t => ProfileForm(t), ("PhotoUpload", "tanpa-latar.png", TestImages.TransparentPng(800, 1000)));
+
+        var id = await App.WithDbAsync(db => db.Profiles.Select(p => p.PhotoFileId).SingleAsync());
+        var file = await App.WithDbAsync(db => db.Files.AsNoTracking().SingleAsync(f => f.Id == id));
+        Assert.Equal("image/webp", file.ContentType);
+        using var img = TestImages.Decode(file.Content);
+        Assert.Equal((800, 1000), (img.Width, img.Height));
+        Assert.Equal(0, img.GetPixel(5, 5).Alpha);
+        Assert.Equal(255, img.GetPixel(400, 500).Alpha);
     }
 }
